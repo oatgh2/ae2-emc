@@ -9,4 +9,7 @@ import appeng.crafting.execution.ExecutingCraftingJob;
 public interface ExecutingCraftingJobAccessor {
     @Accessor("playerId")
     Integer ae2emc$getPlayerId();
+
+    @org.spongepowered.asm.mixin.gen.Accessor("finalOutput")
+    appeng.api.stacks.GenericStack ae2emc$getFinalOutput();
 }

@@ -47,6 +47,9 @@ public class EmcAssemblerBlockEntity extends BlockEntity implements ICraftingMac
     @Nullable
     private String ownerName;
 
+    /** EMC spent by this assembler, per requested item and payer (shown in its screen). */
+    private final com.ae2emc.ledger.EmcLedger ledger = new com.ae2emc.ledger.EmcLedger();
+
     /** Produced outputs waiting to be returned to the pattern provider. */
     private final List<GenericStack> buffer = new ArrayList<>();
     /** Direction (from this assembler) towards the pattern provider that pushed the current job. */
@@ -116,6 +119,11 @@ public class EmcAssemblerBlockEntity extends BlockEntity implements ICraftingMac
             EmcHelper.insertEmc(payer, taken, false);
             return false;
         }
+
+        var target = pattern.getTarget();
+        var request = CraftRequester.currentRequest();
+        ledger.record(request != null ? request : target.item(), payer.getUUID(), payer.getGameProfile().getName(),
+                target.item(), target.amount(), cost, System.currentTimeMillis());
 
         // Outputs are only buffered here: AE2 registers them as "awaited" after pushPattern returns, so they are
         // returned to the provider on the next tick.
@@ -232,6 +240,20 @@ public class EmcAssemblerBlockEntity extends BlockEntity implements ICraftingMac
         return result;
     }
 
+    public com.ae2emc.ledger.EmcLedger getLedger() {
+        return ledger;
+    }
+
+    /** Owner, or an operator, may clear the history. */
+    public boolean canClearLedger(net.minecraft.world.entity.player.Player player) {
+        return (owner != null && owner.equals(player.getUUID())) || player.hasPermissions(2);
+    }
+
+    public void clearLedger() {
+        ledger.clear();
+        setChanged();
+    }
+
     public boolean isWorking() {
         return !buffer.isEmpty();
     }
@@ -257,6 +279,9 @@ public class EmcAssemblerBlockEntity extends BlockEntity implements ICraftingMac
         if (pushDirection != null) {
             tag.putInt("pushDirection", pushDirection.get3DDataValue());
         }
+        if (!ledger.isEmpty() || ledger.totalEmc() > 0) {
+            tag.put("ledger", ledger.save(registries));
+        }
     }
 
     @Override
@@ -272,6 +297,7 @@ public class EmcAssemblerBlockEntity extends BlockEntity implements ICraftingMac
                 buffer.add(stack);
             }
         }
+        ledger.load(tag.contains("ledger", Tag.TAG_COMPOUND) ? tag.getCompound("ledger") : null, registries);
         pushDirection = tag.contains("pushDirection", Tag.TAG_INT)
                 ? Direction.from3DDataValue(tag.getInt("pushDirection"))
                 : null;

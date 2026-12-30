@@ -22,6 +22,9 @@ public final class ModNetwork {
                 EmcPatternEncoding::handle);
         registrar.playToServer(SetEmcAllowedPayload.TYPE, SetEmcAllowedPayload.STREAM_CODEC,
                 SetEmcAllowedPayload::handle);
+        registrar.playToClient(AssemblerLedgerPayload.TYPE, AssemblerLedgerPayload.STREAM_CODEC,
+                AssemblerLedgerPayload::handle);
+        registrar.playToServer(ClearLedgerPayload.TYPE, ClearLedgerPayload.STREAM_CODEC, ClearLedgerPayload::handle);
         registrar.playToClient(PlanEmcCostsPayload.TYPE, PlanEmcCostsPayload.STREAM_CODEC,
                 (payload, context) -> com.ae2emc.client.PlanEmcCosts.handle(payload, context));
     }

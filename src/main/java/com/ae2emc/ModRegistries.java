@@ -35,6 +35,8 @@ public final class ModRegistries {
             .create(Registries.BLOCK_ENTITY_TYPE, AE2Emc.MODID);
     public static final DeferredRegister.DataComponents COMPONENTS = DeferredRegister
             .createDataComponents(Registries.DATA_COMPONENT_TYPE, AE2Emc.MODID);
+    public static final DeferredRegister<net.minecraft.world.inventory.MenuType<?>> MENUS = DeferredRegister
+            .create(Registries.MENU, AE2Emc.MODID);
     public static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister
             .create(Registries.CREATIVE_MODE_TAB, AE2Emc.MODID);
 
@@ -68,6 +70,10 @@ public final class ModRegistries {
             .register("emc_assembler", () -> BlockEntityType.Builder
                     .of(EmcAssemblerBlockEntity::new, EMC_ASSEMBLER.get()).build(null));
 
+    public static final DeferredHolder<net.minecraft.world.inventory.MenuType<?>, net.minecraft.world.inventory.MenuType<com.ae2emc.menu.EmcAssemblerMenu>> EMC_ASSEMBLER_MENU = MENUS
+            .register("emc_assembler", () -> net.neoforged.neoforge.common.extensions.IMenuTypeExtension
+                    .create(com.ae2emc.menu.EmcAssemblerMenu::new));
+
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TAB = TABS.register("main",
             () -> CreativeModeTab.builder()
                     .title(Component.translatable("itemGroup.ae2emc"))
@@ -80,6 +86,7 @@ public final class ModRegistries {
         ITEMS.register(bus);
         BLOCK_ENTITIES.register(bus);
         COMPONENTS.register(bus);
+        MENUS.register(bus);
         TABS.register(bus);
     }
 }

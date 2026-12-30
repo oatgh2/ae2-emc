@@ -27,5 +27,18 @@
   "ae2emc.plan.cell_cost": "Custo: %s EMC",
   "ae2emc.plan.cell_source": "Gerado pelo Montador EMC",
   "ae2emc.plan.not_enough": "EMC insuficiente: este craft precisa de %s EMC, você tem %s",
-  "ae2emc.plan.not_enough_short": "EMC insuficiente: faltam %s"
+  "ae2emc.plan.not_enough_short": "EMC insuficiente: faltam %s",
+  "ae2emc.assembler.owner_label": "Dono: %s",
+  "ae2emc.assembler.no_owner_short": "nenhum",
+  "ae2emc.assembler.empty": "Nada gerado com EMC ainda",
+  "ae2emc.assembler.footer": "%s registros",
+  "ae2emc.assembler.clear": "Limpar histórico",
+  "ae2emc.assembler.clear_confirm": "Clique para confirmar",
+  "ae2emc.assembler.paid_by": "Pago por %s",
+  "ae2emc.assembler.items_header": "Gerado com EMC:",
+  "ae2emc.assembler.row_total": "Total: %s EMC",
+  "ae2emc.assembler.ago.now": "agora",
+  "ae2emc.assembler.ago.minutes": "há %s min",
+  "ae2emc.assembler.ago.hours": "há %s h",
+  "ae2emc.assembler.ago.days": "há %s dias"
 }

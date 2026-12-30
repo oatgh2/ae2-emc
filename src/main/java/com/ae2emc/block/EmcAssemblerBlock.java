@@ -58,12 +58,11 @@ public class EmcAssemblerBlock extends Block implements EntityBlock {
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player,
             BlockHitResult hitResult) {
-        if (!level.isClientSide() && level.getBlockEntity(pos) instanceof EmcAssemblerBlockEntity be) {
-            Component msg = be.getOwner() != null
-                    ? Component.translatable("ae2emc.assembler.owner",
-                            be.getOwnerName() != null ? be.getOwnerName() : be.getOwner().toString())
-                    : Component.translatable("ae2emc.assembler.no_owner");
-            player.displayClientMessage(msg, true);
+        if (!level.isClientSide() && player instanceof net.minecraft.server.level.ServerPlayer sp
+                && level.getBlockEntity(pos) instanceof EmcAssemblerBlockEntity be) {
+            sp.openMenu(new net.minecraft.world.SimpleMenuProvider(
+                    (id, inv, p) -> new com.ae2emc.menu.EmcAssemblerMenu(id, inv, be),
+                    Component.translatable("block.ae2emc.emc_assembler")), buf -> buf.writeBlockPos(pos));
         }
         return InteractionResult.sidedSuccess(level.isClientSide());
     }

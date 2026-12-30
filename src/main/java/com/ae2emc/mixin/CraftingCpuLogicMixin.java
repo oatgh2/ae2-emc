@@ -24,7 +24,13 @@ public abstract class CraftingCpuLogicMixin {
     @Inject(method = "executeCrafting", at = @At("HEAD"))
     private void ae2emc$setRequester(int maxPatterns, CraftingService craftingService, IEnergyService energyService,
             Level level, CallbackInfoReturnable<Integer> cir) {
-        CraftRequester.set(job == null ? null : ((ExecutingCraftingJobAccessor) job).ae2emc$getPlayerId());
+        if (job == null) {
+            CraftRequester.set(null, null);
+        } else {
+            var accessor = (ExecutingCraftingJobAccessor) job;
+            var output = accessor.ae2emc$getFinalOutput();
+            CraftRequester.set(accessor.ae2emc$getPlayerId(), output == null ? null : output.what());
+        }
     }
 
     @Inject(method = "executeCrafting", at = @At("RETURN"))

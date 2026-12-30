@@ -107,6 +107,40 @@ public class AE2EmcGameTests {
     }
 
     @GameTest(template = "empty")
+    public static void ledgerAggregatesBoundsAndPersists(GameTestHelper helper) {
+        var ledger = new com.ae2emc.ledger.EmcLedger();
+        var pick = AEItemKey.of(Items.DIAMOND_PICKAXE);
+        var payer = java.util.UUID.randomUUID();
+        ledger.record(pick, payer, "Dev", AEItemKey.of(Items.DIAMOND), 1, 8192, 1000);
+        ledger.record(pick, payer, "Dev", AEItemKey.of(Items.DIAMOND), 1, 8192, 2000);
+        ledger.record(pick, payer, "Dev", AEItemKey.of(Items.STICK), 1, 4, 3000);
+        var rows = ledger.rows();
+        helper.assertTrue(rows.size() == 1, "same request+payer must aggregate, got " + rows.size());
+        var row = rows.get(0);
+        helper.assertTrue(row.emc() == 16388 && ledger.totalEmc() == 16388, "wrong total " + row.emc());
+        helper.assertTrue(row.items().size() == 2 && row.items().get(0).amount() == 2
+                && row.items().get(0).emc() == 16384, "wrong item breakdown " + row.items());
+        helper.assertTrue(row.lastTime() == 3000, "lastTime not updated");
+
+        // NBT round trip
+        var regs = helper.getLevel().registryAccess();
+        var copy = new com.ae2emc.ledger.EmcLedger();
+        copy.load(ledger.save(regs), regs);
+        helper.assertTrue(copy.rows().equals(ledger.rows()) && copy.totalEmc() == ledger.totalEmc(),
+                "ledger did not survive save/load");
+
+        // bounded size: oldest entries are evicted
+        for (int i = 0; i < com.ae2emc.ledger.EmcLedger.MAX_ENTRIES + 20; i++) {
+            ledger.record(pick, java.util.UUID.randomUUID(), "P" + i, AEItemKey.of(Items.STICK), 1, 4, 4000 + i);
+        }
+        helper.assertTrue(ledger.rows().size() == com.ae2emc.ledger.EmcLedger.MAX_ENTRIES,
+                "ledger must stay bounded, size " + ledger.rows().size());
+        helper.assertTrue(ledger.rows().get(0).payerName().equals("P" + (com.ae2emc.ledger.EmcLedger.MAX_ENTRIES + 19)),
+                "most recent first");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
     public static void requesterMixinsApplied(GameTestHelper helper) {
         try {
             var job = Class.forName("appeng.crafting.execution.ExecutingCraftingJob");
