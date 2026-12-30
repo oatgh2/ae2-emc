@@ -31,5 +31,8 @@
   "ae2emc.plan.your_emc": "Your EMC: %s",
   "ae2emc.plan.not_enough": "Not enough EMC: those steps will wait until you have it",
   "ae2emc.plan.click_enable": "Click to use EMC",
-  "ae2emc.plan.click_disable": "Click to stop using EMC"
+  "ae2emc.plan.click_disable": "Click to stop using EMC",
+  "ae2emc.plan.dialog.title": "Use EMC?",
+  "ae2emc.plan.dialog.yes": "Use EMC",
+  "ae2emc.plan.dialog.no": "No"
 }

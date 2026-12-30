@@ -100,6 +100,7 @@ public abstract class CraftConfirmMenuMixin implements EmcConfirmHolder {
             ae2emc$emcCost = EmcPlanCost.of(result);
             ae2emc$emcOffered = true;
         } else if (result.simulation() && whatToCraft != null) {
+            AE2Emc.LOGGER.debug("Plan for {} is missing items, probing an EMC alternative", whatToCraft);
             ae2emc$startProbe();
         }
     }
@@ -113,6 +114,7 @@ public abstract class CraftConfirmMenuMixin implements EmcConfirmHolder {
         ae2emc$probe = null;
         try {
             long cost = EmcPlanCost.of(probe.get());
+            AE2Emc.LOGGER.debug("EMC plan probe for {}: cost {}", whatToCraft, cost);
             ae2emc$emcOffered = cost > 0;
             ae2emc$emcCost = cost;
         } catch (Exception e) {
