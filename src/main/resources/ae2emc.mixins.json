@@ -8,17 +8,14 @@
     "ExecutingCraftingJobAccessor",
     "PatternEncodingTermMenuAccessor",
     "PatternEncodingTermMenuEmcMixin",
-    "CraftingCalculationMixin",
     "CraftingTreeNodeMixin",
-    "CraftingTreeProcessAccessor",
-    "CraftConfirmMenuMixin"
+    "CraftingTreeProcessAccessor"
   ],
   "client": [
     "AEBaseScreenAccessor",
     "WidgetContainerAccessor",
     "ScreenStyleAccessor",
-    "PatternEncodingTermScreenMixin",
-    "CraftConfirmScreenAccessor"
+    "PatternEncodingTermScreenMixin"
   ],
   "injectors": {
     "defaultRequire": 1

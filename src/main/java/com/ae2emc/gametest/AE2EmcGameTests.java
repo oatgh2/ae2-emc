@@ -72,11 +72,13 @@ public class AE2EmcGameTests {
     }
 
     @GameTest(template = "empty")
-    public static void patternWithoutEmcValueIsInvalid(GameTestHelper helper) {
+    public static void patternWithoutEmcValueCostsNothingAndIsRefused(GameTestHelper helper) {
         ensureEmcMapped(helper);
+        // Decoding must not depend on EMC values (providers decode before ProjectE maps EMC on world load)
         var stack = EmcPatternDetails.create(AEItemKey.of(Items.BEDROCK), 1);
-        helper.assertTrue(PatternDetailsHelper.decodePattern(stack, helper.getLevel()) == null,
-                "bedrock (no EMC) must not decode");
+        var details = PatternDetailsHelper.decodePattern(stack, helper.getLevel());
+        helper.assertTrue(details instanceof EmcPatternDetails, "EMC pattern must decode without an EMC value");
+        helper.assertTrue(((EmcPatternDetails) details).getEmcCost() == 0, "bedrock has no EMC cost");
         helper.succeed();
     }
 
@@ -112,15 +114,9 @@ public class AE2EmcGameTests {
             helper.assertTrue(accessor.isAssignableFrom(job), "ExecutingCraftingJob accessor not applied");
             // Loading the targets throws if a required mixin fails to apply
             Class.forName("appeng.crafting.execution.CraftingCpuLogic");
-            Class.forName("appeng.crafting.CraftingCalculation");
             Class.forName("appeng.crafting.CraftingTreeNode");
             Class.forName("appeng.crafting.CraftingTreeProcess");
-            Class.forName("appeng.menu.me.crafting.CraftConfirmMenu");
             Class.forName("appeng.menu.me.items.PatternEncodingTermMenu");
-            helper.assertTrue(com.ae2emc.pattern.EmcCalculationHolder.class.isAssignableFrom(
-                    Class.forName("appeng.crafting.CraftingCalculation")), "calculation mixin not applied");
-            helper.assertTrue(com.ae2emc.pattern.EmcConfirmHolder.class.isAssignableFrom(
-                    Class.forName("appeng.menu.me.crafting.CraftConfirmMenu")), "confirm menu mixin not applied");
             helper.assertTrue(com.ae2emc.pattern.EmcToggleHolder.class.isAssignableFrom(
                     Class.forName("appeng.menu.me.items.PatternEncodingTermMenu")), "encoding toggle mixin not applied");
         } catch (ClassNotFoundException e) {

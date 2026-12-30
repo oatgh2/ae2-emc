@@ -50,7 +50,7 @@ public class EmcPlanningGameTests {
         return EmcPermissions.withEmcAllowed(pattern, markEmc);
     }
 
-    private static void run(GameTestHelper helper, boolean markSword, boolean planWithEmc, boolean expectEmc) {
+    private static void run(GameTestHelper helper, boolean markSword, boolean expectEmc) {
         if (IEMCProxy.INSTANCE.getValue(Items.DIAMOND) <= 0) {
             NeoForge.EVENT_BUS.post(new OnDatapackSyncEvent(helper.getLevel().getServer().getPlayerList(), null));
         }
@@ -71,14 +71,9 @@ public class EmcPlanningGameTests {
                 var cs = node.getGrid().getCraftingService();
                 helper.assertTrue(cs.isCraftable(AEItemKey.of(Items.DIAMOND)), "diamond EMC pattern not registered");
 
-                Future<ICraftingPlan> future;
-                EmcPermissions.beginPlanning(planWithEmc);
-                try {
-                    future = cs.beginCraftingCalculation(helper.getLevel(), () -> IActionSource.ofMachine(be),
-                            AEItemKey.of(Items.DIAMOND_SWORD), 1, CalculationStrategy.CRAFT_LESS);
-                } finally {
-                    EmcPermissions.endPlanning();
-                }
+                Future<ICraftingPlan> future = cs.beginCraftingCalculation(helper.getLevel(),
+                        () -> IActionSource.ofMachine(be), AEItemKey.of(Items.DIAMOND_SWORD), 1,
+                        CalculationStrategy.CRAFT_LESS);
                 helper.succeedWhen(() -> {
                     helper.assertTrue(future.isDone(), "plan not finished");
                     ICraftingPlan plan;
@@ -89,8 +84,8 @@ public class EmcPlanningGameTests {
                     }
                     long diamondMissing = plan.missingItems().get(AEItemKey.of(Items.DIAMOND));
                     long cost = EmcPlanCost.of(plan);
-                    AE2Emc.LOGGER.info("[plan test] mark={} emc={} -> missing diamonds={} emcCost={} patterns={}",
-                            markSword, planWithEmc, diamondMissing, cost, plan.patternTimes().keySet());
+                    AE2Emc.LOGGER.info("[plan test] mark={} -> missing diamonds={} emcCost={} patterns={}",
+                            markSword, diamondMissing, cost, plan.patternTimes().keySet());
                     if (expectEmc) {
                         helper.assertTrue(diamondMissing == 0, "diamonds still missing: " + diamondMissing);
                         helper.assertTrue(cost == 2 * IEMCProxy.INSTANCE.getValue(Items.DIAMOND), "wrong cost " + cost);
@@ -104,17 +99,12 @@ public class EmcPlanningGameTests {
     }
 
     @GameTest(template = "empty", timeoutTicks = 200)
-    public static void planWithoutEmcLeavesDiamondsMissing(GameTestHelper helper) {
-        run(helper, true, false, false);
-    }
-
-    @GameTest(template = "empty", timeoutTicks = 200)
-    public static void planWithEmcUsesEmcPattern(GameTestHelper helper) {
-        run(helper, true, true, true);
+    public static void markedPatternUsesEmcAutomatically(GameTestHelper helper) {
+        run(helper, true, true);
     }
 
     @GameTest(template = "empty", timeoutTicks = 200)
     public static void unmarkedPatternNeverUsesEmc(GameTestHelper helper) {
-        run(helper, false, true, false);
+        run(helper, false, false);
     }
 }

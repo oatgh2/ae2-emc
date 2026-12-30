@@ -30,13 +30,11 @@ public final class EmcPatternDetails implements IPatternDetails {
 
     private final AEItemKey definition;
     private final EmcPatternTarget target;
-    private final long emcCost;
     private final List<GenericStack> outputs;
 
-    private EmcPatternDetails(AEItemKey definition, EmcPatternTarget target, long emcCost) {
+    private EmcPatternDetails(AEItemKey definition, EmcPatternTarget target) {
         this.definition = definition;
         this.target = target;
-        this.emcCost = emcCost;
         this.outputs = List.of(new GenericStack(target.item(), target.amount()));
     }
 
@@ -47,26 +45,33 @@ public final class EmcPatternDetails implements IPatternDetails {
         return stack;
     }
 
-    /** Decoder used by the EMC pattern item. Throws on invalid patterns (AE2 shows them as invalid). */
+    /**
+     * Decoder used by the EMC pattern item. Throws on invalid patterns (AE2 shows them as invalid).
+     * <p>
+     * Must NOT depend on EMC values: pattern providers decode their patterns when the world loads, before ProjectE has
+     * computed its EMC map (that happens on datapack sync). The cost is read when it is needed instead.
+     */
     public static EmcPatternDetails decode(AEItemKey what, Level level) {
         var target = what.get(ModRegistries.EMC_PATTERN_TARGET.get());
         if (target == null) {
             throw new IllegalArgumentException("EMC pattern without target");
         }
-        long value = EmcHelper.valueOf(target.item().toStack());
-        if (value <= 0) {
-            throw new IllegalArgumentException("Item has no EMC value: " + target.item());
-        }
-        return new EmcPatternDetails(what, target, Math.multiplyExact(value, target.amount()));
+        return new EmcPatternDetails(what, target);
     }
 
     public EmcPatternTarget getTarget() {
         return target;
     }
 
-    /** EMC charged per execution of this pattern (EMC value of the item × amount). */
+    /** EMC charged per execution of this pattern (current EMC value of the item × amount); 0 if it has none. */
     public long getEmcCost() {
-        return emcCost;
+        long value = EmcHelper.valueOf(target.item().toStack());
+        if (value <= 0) {
+            return 0;
+        }
+        long hi = Math.multiplyHigh(value, target.amount());
+        long lo = value * target.amount();
+        return (hi == 0 && lo >= 0) ? lo : Long.MAX_VALUE;
     }
 
     @Override
@@ -94,7 +99,7 @@ public final class EmcPatternDetails implements IPatternDetails {
         var tooltip = new PatternDetailsTooltip(PatternDetailsTooltip.OUTPUT_TEXT_PRODUCES);
         tooltip.addInputsAndOutputs(this);
         tooltip.addProperty(Component.translatable("ae2emc.pattern.cost",
-                String.format("%,d", emcCost)).withStyle(ChatFormatting.LIGHT_PURPLE));
+                String.format("%,d", getEmcCost())).withStyle(ChatFormatting.LIGHT_PURPLE));
         return tooltip;
     }
 

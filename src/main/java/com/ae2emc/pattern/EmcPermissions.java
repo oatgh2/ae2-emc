@@ -10,17 +10,11 @@ import appeng.api.crafting.IPatternDetails;
 import com.ae2emc.ModRegistries;
 
 /**
- * Rules for when AE2 may plan an ingredient through an {@link EmcPatternDetails EMC pattern}:
- * <ol>
- * <li>the crafting calculation was started with "use EMC" (the player accepted it in the crafting plan screen), and</li>
- * <li>the pattern that needs the ingredient was encoded with "May use EMC" ({@link ModRegistries#EMC_ALLOWED}) — or the
- * EMC-patterned item itself was requested directly.</li>
- * </ol>
+ * Rules for when AE2 may plan an ingredient through an {@link EmcPatternDetails EMC pattern}: the pattern that needs
+ * the ingredient was encoded with "May use EMC" ({@link ModRegistries#EMC_ALLOWED}), or the EMC-patterned item itself
+ * was requested directly. AE2 always uses items already in storage first; EMC only covers what is missing.
  */
 public final class EmcPermissions {
-    /** Set on the thread that constructs a CraftingCalculation (see CraftConfirmMenuMixin / CraftingCalculationMixin). */
-    private static final ThreadLocal<Boolean> PLANNING_WITH_EMC = new ThreadLocal<>();
-
     private EmcPermissions() {
     }
 
@@ -43,16 +37,4 @@ public final class EmcPermissions {
         return copy;
     }
 
-    public static void beginPlanning(boolean useEmc) {
-        PLANNING_WITH_EMC.set(useEmc);
-    }
-
-    public static void endPlanning() {
-        PLANNING_WITH_EMC.remove();
-    }
-
-    /** Whether a calculation constructed now on this thread may use EMC patterns. */
-    public static boolean planningWithEmc() {
-        return Boolean.TRUE.equals(PLANNING_WITH_EMC.get());
-    }
 }
