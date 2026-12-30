@@ -4,8 +4,8 @@
   "package": "com.ae2emc.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
-    "PatternEncodingLogicMixin",
-    "PatternEncodingTermMenuMixin"
+    "CraftingCpuLogicMixin",
+    "ExecutingCraftingJobAccessor"
   ],
   "client": [],
   "injectors": {

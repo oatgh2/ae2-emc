@@ -6,9 +6,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.component.ItemContainerContents;
-import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 import net.neoforged.bus.api.IEventBus;
@@ -19,9 +18,10 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 
 import appeng.api.crafting.PatternDetailsHelper;
 
-import com.ae2emc.block.EmcInterfaceBlock;
-import com.ae2emc.block.EmcInterfaceBlockEntity;
+import com.ae2emc.block.EmcAssemblerBlock;
+import com.ae2emc.block.EmcAssemblerBlockEntity;
 import com.ae2emc.pattern.EmcPatternDetails;
+import com.ae2emc.pattern.EmcPatternTarget;
 
 public final class ModRegistries {
     private ModRegistries() {
@@ -36,32 +36,32 @@ public final class ModRegistries {
     public static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister
             .create(Registries.CREATIVE_MODE_TAB, AE2Emc.MODID);
 
-    /** The AE2 crafting pattern wrapped by an EMC pattern. */
-    public static final DeferredHolder<DataComponentType<?>, DataComponentType<ItemContainerContents>> EMC_PATTERN_SOURCE = COMPONENTS
-            .registerComponentType("emc_pattern_source", b -> b
-                    .persistent(ItemContainerContents.CODEC)
-                    .networkSynchronized(ItemContainerContents.STREAM_CODEC));
+    /** What an EMC pattern transmutes into (item + amount per craft). */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<EmcPatternTarget>> EMC_PATTERN_TARGET = COMPONENTS
+            .registerComponentType("emc_pattern_target", b -> b
+                    .persistent(EmcPatternTarget.CODEC)
+                    .networkSynchronized(EmcPatternTarget.STREAM_CODEC));
 
-    public static final DeferredBlock<EmcInterfaceBlock> EMC_INTERFACE = BLOCKS.registerBlock("emc_interface",
-            EmcInterfaceBlock::new, BlockBehaviour.Properties.of()
+    public static final DeferredBlock<EmcAssemblerBlock> EMC_ASSEMBLER = BLOCKS.registerBlock("emc_assembler",
+            EmcAssemblerBlock::new, BlockBehaviour.Properties.of()
                     .mapColor(MapColor.COLOR_PURPLE).strength(2.2f, 11f).sound(SoundType.METAL)
-                    .requiresCorrectToolForDrops());
-    public static final DeferredItem<BlockItem> EMC_INTERFACE_ITEM = ITEMS.registerSimpleBlockItem("emc_interface",
-            EMC_INTERFACE);
+                    .requiresCorrectToolForDrops().noOcclusion());
+    public static final DeferredItem<BlockItem> EMC_ASSEMBLER_ITEM = ITEMS.registerSimpleBlockItem("emc_assembler",
+            EMC_ASSEMBLER);
 
     public static final DeferredItem<Item> EMC_PATTERN = ITEMS.register("emc_pattern",
             () -> PatternDetailsHelper.encodedPatternItemBuilder(EmcPatternDetails::decode).build());
 
     @SuppressWarnings("DataFlowIssue")
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<EmcInterfaceBlockEntity>> EMC_INTERFACE_BE = BLOCK_ENTITIES
-            .register("emc_interface", () -> BlockEntityType.Builder
-                    .of(EmcInterfaceBlockEntity::new, EMC_INTERFACE.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<EmcAssemblerBlockEntity>> EMC_ASSEMBLER_BE = BLOCK_ENTITIES
+            .register("emc_assembler", () -> BlockEntityType.Builder
+                    .of(EmcAssemblerBlockEntity::new, EMC_ASSEMBLER.get()).build(null));
 
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TAB = TABS.register("main",
             () -> CreativeModeTab.builder()
                     .title(Component.translatable("itemGroup.ae2emc"))
-                    .icon(() -> EMC_INTERFACE_ITEM.get().getDefaultInstance())
-                    .displayItems((params, output) -> output.accept(EMC_INTERFACE_ITEM.get()))
+                    .icon(() -> EMC_ASSEMBLER_ITEM.get().getDefaultInstance())
+                    .displayItems((params, output) -> output.accept(EMC_ASSEMBLER_ITEM.get()))
                     .build());
 
     static void register(IEventBus bus) {

@@ -1,7 +1,6 @@
 package com.ae2emc.emc;
 
 import java.math.BigInteger;
-import java.util.List;
 import java.util.UUID;
 
 import org.jetbrains.annotations.Nullable;
@@ -83,17 +82,9 @@ public final class EmcHelper {
         return IEMCProxy.INSTANCE.getValue(stack) * stack.getCount();
     }
 
-    /** Whether the player has learned every ingredient in the transmutation table. */
-    public static boolean knowsAll(@Nullable ServerPlayer player, List<ItemStack> ingredients) {
+    /** Whether the player has learned this item in the transmutation table (or has full knowledge). */
+    public static boolean knows(@Nullable ServerPlayer player, ItemStack stack) {
         var k = knowledge(player);
-        if (k == null) {
-            return false;
-        }
-        for (var stack : ingredients) {
-            if (!k.hasFullKnowledge() && !k.hasKnowledge(stack.copyWithCount(1))) {
-                return false;
-            }
-        }
-        return true;
+        return k != null && (k.hasFullKnowledge() || k.hasKnowledge(stack.copyWithCount(1)));
     }
 }

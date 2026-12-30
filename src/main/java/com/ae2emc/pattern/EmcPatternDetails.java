@@ -1,93 +1,70 @@
 package com.ae2emc.pattern;
 
-import java.util.ArrayList;
 import java.util.List;
 
-import org.jetbrains.annotations.Nullable;
-
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.ItemContainerContents;
+import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 
 import appeng.api.crafting.IPatternDetails;
-import appeng.api.crafting.PatternDetailsHelper;
+import appeng.api.crafting.PatternDetailsTooltip;
 import appeng.api.stacks.AEItemKey;
-import appeng.api.stacks.AEKey;
 import appeng.api.stacks.GenericStack;
 
 import com.ae2emc.ModRegistries;
 import com.ae2emc.emc.EmcHelper;
-import com.ae2emc.emc.EmcKey;
 
 /**
- * An EMC pattern: wraps an AE2 crafting pattern. Its only input is EMC equal to the summed EMC of the wrapped
- * recipe's ingredients (option A); its outputs are the wrapped recipe's outputs. Only the EMC Interface (an AE2
- * crafting machine) accepts it.
+ * An EMC (transmutation) pattern: "pay N EMC → get item". It has <b>no AE2 inputs</b>, so AE2 plans it as free; the
+ * EMC is charged at execution time by the EMC Assembler, from the player who requested the craft (or the assembler's
+ * owner for automated requests). Encoded in the "Transmutation" tab of the Pattern Encoding Terminal, which only
+ * offers items the encoding player has learned in ProjectE.
+ * <p>
+ * {@link #supportsPushInputsToExternalInventory()} is false, so pattern providers only hand it to an AE2 crafting
+ * machine: the EMC Assembler.
  */
 public final class EmcPatternDetails implements IPatternDetails {
+    private static final IInput[] NO_INPUTS = new IInput[0];
+
     private final AEItemKey definition;
-    private final List<ItemStack> ingredients;
+    private final EmcPatternTarget target;
     private final long emcCost;
     private final List<GenericStack> outputs;
-    private final IInput[] inputs;
 
-    private EmcPatternDetails(AEItemKey definition, List<ItemStack> ingredients, long emcCost,
-            List<GenericStack> outputs) {
+    private EmcPatternDetails(AEItemKey definition, EmcPatternTarget target, long emcCost) {
         this.definition = definition;
-        this.ingredients = List.copyOf(ingredients);
+        this.target = target;
         this.emcCost = emcCost;
-        this.outputs = List.copyOf(outputs);
-        this.inputs = new IInput[] { new EmcInput(emcCost) };
+        this.outputs = List.of(new GenericStack(target.item(), target.amount()));
     }
 
-    /** Wraps an encoded AE2 crafting pattern into an EMC pattern item. */
-    public static ItemStack wrap(ItemStack ae2CraftingPattern) {
+    /** Creates an encoded EMC pattern item. Does NOT check knowledge: callers (server) must. */
+    public static ItemStack create(AEItemKey item, int amount) {
         var stack = new ItemStack(ModRegistries.EMC_PATTERN.get());
-        stack.set(ModRegistries.EMC_PATTERN_SOURCE.get(),
-                ItemContainerContents.fromItems(List.of(ae2CraftingPattern.copyWithCount(1))));
+        stack.set(ModRegistries.EMC_PATTERN_TARGET.get(), new EmcPatternTarget(item, amount));
         return stack;
     }
 
-    /** The AE2 crafting pattern wrapped by an EMC pattern, or EMPTY. */
-    public static ItemStack getSource(@Nullable ItemContainerContents contents) {
-        return contents == null ? ItemStack.EMPTY : contents.copyOne();
-    }
-
-    /** Decoder used by the EMC pattern item. Throws on invalid patterns (AE2 handles it). */
+    /** Decoder used by the EMC pattern item. Throws on invalid patterns (AE2 shows them as invalid). */
     public static EmcPatternDetails decode(AEItemKey what, Level level) {
-        var source = getSource(what.get(ModRegistries.EMC_PATTERN_SOURCE.get()));
-        if (source.isEmpty()) {
-            throw new IllegalArgumentException("EMC pattern without source pattern");
+        var target = what.get(ModRegistries.EMC_PATTERN_TARGET.get());
+        if (target == null) {
+            throw new IllegalArgumentException("EMC pattern without target");
         }
-        var inner = PatternDetailsHelper.decodePattern(source, level);
-        if (inner == null) {
-            throw new IllegalArgumentException("Invalid source pattern");
+        long value = EmcHelper.valueOf(target.item().toStack());
+        if (value <= 0) {
+            throw new IllegalArgumentException("Item has no EMC value: " + target.item());
         }
-
-        var ingredients = new ArrayList<ItemStack>();
-        long cost = 0;
-        for (var input : inner.getInputs()) {
-            var possible = input.getPossibleInputs();
-            if (possible.length == 0 || !(possible[0].what() instanceof AEItemKey itemKey)) {
-                throw new IllegalArgumentException("EMC patterns only support item ingredients");
-            }
-            long count = possible[0].amount() * input.getMultiplier();
-            var stack = itemKey.toStack((int) count);
-            long value = EmcHelper.valueOf(stack);
-            if (value <= 0) {
-                throw new IllegalArgumentException("Ingredient has no EMC value: " + itemKey);
-            }
-            ingredients.add(stack);
-            cost = Math.addExact(cost, value);
-        }
-        return new EmcPatternDetails(what, ingredients, cost, inner.getOutputs());
+        return new EmcPatternDetails(what, target, Math.multiplyExact(value, target.amount()));
     }
 
-    /** Concrete ingredients of the wrapped recipe (one stack per pattern input). */
-    public List<ItemStack> getIngredients() {
-        return ingredients;
+    public EmcPatternTarget getTarget() {
+        return target;
     }
 
+    /** EMC charged per execution of this pattern (EMC value of the item × amount). */
     public long getEmcCost() {
         return emcCost;
     }
@@ -99,7 +76,7 @@ public final class EmcPatternDetails implements IPatternDetails {
 
     @Override
     public IInput[] getInputs() {
-        return inputs;
+        return NO_INPUTS;
     }
 
     @Override
@@ -109,8 +86,16 @@ public final class EmcPatternDetails implements IPatternDetails {
 
     @Override
     public boolean supportsPushInputsToExternalInventory() {
-        // Only the EMC Interface (via ICraftingMachine) can process these.
         return false;
+    }
+
+    @Override
+    public PatternDetailsTooltip getTooltip(Level level, TooltipFlag flags) {
+        var tooltip = new PatternDetailsTooltip(PatternDetailsTooltip.OUTPUT_TEXT_PRODUCES);
+        tooltip.addInputsAndOutputs(this);
+        tooltip.addProperty(Component.translatable("ae2emc.pattern.cost",
+                String.format("%,d", emcCost)).withStyle(ChatFormatting.LIGHT_PURPLE));
+        return tooltip;
     }
 
     @Override
@@ -121,27 +106,5 @@ public final class EmcPatternDetails implements IPatternDetails {
     @Override
     public int hashCode() {
         return definition.hashCode();
-    }
-
-    private record EmcInput(long cost) implements IInput {
-        @Override
-        public GenericStack[] getPossibleInputs() {
-            return new GenericStack[] { new GenericStack(EmcKey.INSTANCE, cost) };
-        }
-
-        @Override
-        public long getMultiplier() {
-            return 1;
-        }
-
-        @Override
-        public boolean isValid(AEKey input, Level level) {
-            return input == EmcKey.INSTANCE;
-        }
-
-        @Override
-        public @Nullable AEKey getRemainingKey(AEKey template) {
-            return null;
-        }
     }
 }

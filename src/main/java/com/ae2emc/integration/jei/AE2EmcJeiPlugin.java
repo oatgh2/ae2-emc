@@ -38,8 +38,8 @@ public class AE2EmcJeiPlugin implements IModPlugin {
 
     @Override
     public void registerRecipes(IRecipeRegistration registration) {
-        registration.addItemStackInfo(new ItemStack(ModRegistries.EMC_INTERFACE_ITEM.get()),
-                Component.translatable("ae2emc.jei.info.emc_interface"));
+        registration.addItemStackInfo(new ItemStack(ModRegistries.EMC_ASSEMBLER_ITEM.get()),
+                Component.translatable("ae2emc.jei.info.emc_assembler"));
     }
 
     @Override
