@@ -10,5 +10,8 @@
   "ae2emc.storage.description": "EMC de %s",
   "ae2emc.button.emc_mode": "EMC",
   "ae2emc.button.emc_mode.on": "Usar EMC: LIGADO – os ingredientes são pagos com o EMC do dono",
-  "ae2emc.button.emc_mode.off": "Usar EMC: DESLIGADO – padrão de fabricação normal"
+  "ae2emc.button.emc_mode.off": "Usar EMC: DESLIGADO – padrão de fabricação normal",
+  "ae2emc.jei.info.emc_interface": "Conecta-se a uma rede ME e liga o autocrafting do AE2 ao EMC do ProjectE do seu dono.\n\n1. Coloque o bloco (você vira o dono) e conecte-o à rede.\n2. No Terminal de Codificação de Padrões, ligue o botão EMC (modo crafting) e codifique: você recebe um Padrão EMC.\n3. Coloque o Padrão EMC num Pattern Provider virado para esta interface.\n\nQuando o AE2 craftar, a soma do EMC dos ingredientes é descontada do dono no lugar dos itens. O dono precisa estar online e ter aprendido todos os ingredientes na Mesa de Transmutação.",
+  "ae2emc.jei.recipe_too_large": "A receita não cabe na grade de crafting 3x3",
+  "ae2emc.jei.no_ingredients": "Esta receita não tem ingredientes de item ou fluido"
 }

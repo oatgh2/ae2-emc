@@ -10,5 +10,8 @@
   "ae2emc.storage.description": "EMC of %s",
   "ae2emc.button.emc_mode": "EMC",
   "ae2emc.button.emc_mode.on": "Use EMC: ON – ingredients are paid with the owner's EMC",
-  "ae2emc.button.emc_mode.off": "Use EMC: OFF – normal crafting pattern"
+  "ae2emc.button.emc_mode.off": "Use EMC: OFF – normal crafting pattern",
+  "ae2emc.jei.info.emc_interface": "Connects to an ME network and links AE2 autocrafting to its owner's ProjectE EMC.\n\n1. Place it (you become the owner) and connect it to the network.\n2. In the Pattern Encoding Terminal, turn on the EMC button (crafting mode) and encode: you get an EMC Pattern.\n3. Put the EMC Pattern in a Pattern Provider facing this interface.\n\nWhen AE2 crafts it, the summed EMC of the ingredients is taken from the owner instead of the items. The owner must be online and have learned every ingredient in the Transmutation Table.",
+  "ae2emc.jei.recipe_too_large": "Recipe does not fit in the 3x3 crafting grid",
+  "ae2emc.jei.no_ingredients": "This recipe has no item or fluid ingredients"
 }
