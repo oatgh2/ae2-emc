@@ -1,0 +1,14 @@
+{
+  "itemGroup.ae2emc": "AE2 EMC",
+  "block.ae2emc.emc_interface": "EMC Interface",
+  "item.ae2emc.emc_pattern": "EMC Pattern",
+  "ae2emc.key.emc": "EMC",
+  "ae2emc.keytype.emc": "EMC",
+  "ae2emc.interface.owner": "Owner: %s",
+  "ae2emc.interface.owner_offline": "Owner %s is offline – EMC unavailable",
+  "ae2emc.interface.no_owner": "This EMC Interface has no owner",
+  "ae2emc.storage.description": "EMC of %s",
+  "ae2emc.button.emc_mode": "EMC",
+  "ae2emc.button.emc_mode.on": "Use EMC: ON – ingredients are paid with the owner's EMC",
+  "ae2emc.button.emc_mode.off": "Use EMC: OFF – normal crafting pattern"
+}

@@ -6,7 +6,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -37,10 +37,10 @@ public final class ModRegistries {
             .create(Registries.CREATIVE_MODE_TAB, AE2Emc.MODID);
 
     /** The AE2 crafting pattern wrapped by an EMC pattern. */
-    public static final DeferredHolder<DataComponentType<?>, DataComponentType<ItemStack>> EMC_PATTERN_SOURCE = COMPONENTS
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<ItemContainerContents>> EMC_PATTERN_SOURCE = COMPONENTS
             .registerComponentType("emc_pattern_source", b -> b
-                    .persistent(ItemStack.CODEC)
-                    .networkSynchronized(ItemStack.STREAM_CODEC));
+                    .persistent(ItemContainerContents.CODEC)
+                    .networkSynchronized(ItemContainerContents.STREAM_CODEC));
 
     public static final DeferredBlock<EmcInterfaceBlock> EMC_INTERFACE = BLOCKS.registerBlock("emc_interface",
             EmcInterfaceBlock::new, BlockBehaviour.Properties.of()

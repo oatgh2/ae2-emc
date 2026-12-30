@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "EDE",
+    "LIL",
+    "ETE"
+  ],
+  "key": {
+    "E": { "item": "ae2:engineering_processor" },
+    "L": { "item": "ae2:logic_processor" },
+    "D": { "item": "projecte:dark_matter" },
+    "I": { "item": "ae2:interface" },
+    "T": { "item": "projecte:transmutation_table" }
+  },
+  "result": {
+    "id": "ae2emc:emc_interface",
+    "count": 1
+  }
+}

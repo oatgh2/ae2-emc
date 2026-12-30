@@ -6,6 +6,7 @@ import java.util.List;
 import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.level.Level;
 
 import appeng.api.crafting.IPatternDetails;
@@ -42,14 +43,20 @@ public final class EmcPatternDetails implements IPatternDetails {
     /** Wraps an encoded AE2 crafting pattern into an EMC pattern item. */
     public static ItemStack wrap(ItemStack ae2CraftingPattern) {
         var stack = new ItemStack(ModRegistries.EMC_PATTERN.get());
-        stack.set(ModRegistries.EMC_PATTERN_SOURCE.get(), ae2CraftingPattern.copyWithCount(1));
+        stack.set(ModRegistries.EMC_PATTERN_SOURCE.get(),
+                ItemContainerContents.fromItems(List.of(ae2CraftingPattern.copyWithCount(1))));
         return stack;
+    }
+
+    /** The AE2 crafting pattern wrapped by an EMC pattern, or EMPTY. */
+    public static ItemStack getSource(@Nullable ItemContainerContents contents) {
+        return contents == null ? ItemStack.EMPTY : contents.copyOne();
     }
 
     /** Decoder used by the EMC pattern item. Throws on invalid patterns (AE2 handles it). */
     public static EmcPatternDetails decode(AEItemKey what, Level level) {
-        var source = what.get(ModRegistries.EMC_PATTERN_SOURCE.get());
-        if (source == null || source.isEmpty()) {
+        var source = getSource(what.get(ModRegistries.EMC_PATTERN_SOURCE.get()));
+        if (source.isEmpty()) {
             throw new IllegalArgumentException("EMC pattern without source pattern");
         }
         var inner = PatternDetailsHelper.decodePattern(source, level);

@@ -1,40 +1,35 @@
-### Gradle ###
-.gradle
-build/
-!gradle/wrapper/gradle-wrapper.jar
-!**/src/**/build/
 
-### IntelliJ IDEA ###
-.idea/
-*.iws
-*.iml
-*.ipr
-out/
-!**/src/**/out/
-
-.run/
-
-### Eclipse ###
 .apt_generated
+bin/
+build/
 .classpath
+.DS_Store
 .eclipse/
+### Eclipse ###
 .factorypath
+.gradle
+### Gradle ###
+!gradle/wrapper/gradle-wrapper.jar
+.idea/
+*.iml
+### IntelliJ IDEA ###
+*.ipr
+*.iws
+### Mac OS ###
+### Minecraft Modding ###
+out/
 .project
+repo/
+.run/
+run/
 .settings
 .springBeans
-.sts4-cache
-bin/
 !**/src/**/bin/
-
-### VS Code ###
-.vscode/
-
-### Mac OS ###
-.DS_Store
-
-### Minecraft Modding ###
-run/
-!**/src/**/run/
+!**/src/**/build/
 **/src/generated/**/.cache/
-repo/
+!**/src/**/out/
 !**/src/**/repo/
+!**/src/**/run/
+.sts4-cache
+.vscode/
+### VS Code ###
