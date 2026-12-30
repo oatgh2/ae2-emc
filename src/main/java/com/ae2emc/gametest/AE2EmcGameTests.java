@@ -81,12 +81,48 @@ public class AE2EmcGameTests {
     }
 
     @GameTest(template = "empty")
+    public static void markedCraftingPatternStillDecodes(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var grid = new net.minecraft.world.item.ItemStack[9];
+        java.util.Arrays.fill(grid, net.minecraft.world.item.ItemStack.EMPTY);
+        grid[1] = new net.minecraft.world.item.ItemStack(Items.DIAMOND);
+        grid[4] = new net.minecraft.world.item.ItemStack(Items.DIAMOND);
+        grid[7] = new net.minecraft.world.item.ItemStack(Items.STICK);
+        var input = net.minecraft.world.item.crafting.CraftingInput.of(3, 3, java.util.Arrays.asList(grid));
+        var recipe = level.getRecipeManager()
+                .getRecipeFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING, input, level).orElseThrow();
+        var result = recipe.value().assemble(input, level.registryAccess());
+        var pattern = PatternDetailsHelper.encodeCraftingPattern(recipe, grid, result, false, false);
+
+        var marked = com.ae2emc.pattern.EmcPermissions.withEmcAllowed(pattern, true);
+        var details = PatternDetailsHelper.decodePattern(marked, level);
+        helper.assertTrue(details != null, "marked AE2 pattern no longer decodes");
+        helper.assertTrue(com.ae2emc.pattern.EmcPermissions.isEmcAllowed(details), "mark lost on decode");
+        helper.assertTrue(details.getPrimaryOutput().what().equals(AEItemKey.of(Items.DIAMOND_SWORD)), "wrong output");
+        helper.assertTrue(!com.ae2emc.pattern.EmcPermissions.isEmcAllowed(
+                PatternDetailsHelper.decodePattern(pattern, level)), "unmarked pattern reported as marked");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
     public static void requesterMixinsApplied(GameTestHelper helper) {
         try {
             var job = Class.forName("appeng.crafting.execution.ExecutingCraftingJob");
             var accessor = Class.forName("com.ae2emc.mixin.ExecutingCraftingJobAccessor");
             helper.assertTrue(accessor.isAssignableFrom(job), "ExecutingCraftingJob accessor not applied");
-            Class.forName("appeng.crafting.execution.CraftingCpuLogic"); // throws if the mixin fails to apply
+            // Loading the targets throws if a required mixin fails to apply
+            Class.forName("appeng.crafting.execution.CraftingCpuLogic");
+            Class.forName("appeng.crafting.CraftingCalculation");
+            Class.forName("appeng.crafting.CraftingTreeNode");
+            Class.forName("appeng.crafting.CraftingTreeProcess");
+            Class.forName("appeng.menu.me.crafting.CraftConfirmMenu");
+            Class.forName("appeng.menu.me.items.PatternEncodingTermMenu");
+            helper.assertTrue(com.ae2emc.pattern.EmcCalculationHolder.class.isAssignableFrom(
+                    Class.forName("appeng.crafting.CraftingCalculation")), "calculation mixin not applied");
+            helper.assertTrue(com.ae2emc.pattern.EmcConfirmHolder.class.isAssignableFrom(
+                    Class.forName("appeng.menu.me.crafting.CraftConfirmMenu")), "confirm menu mixin not applied");
+            helper.assertTrue(com.ae2emc.pattern.EmcToggleHolder.class.isAssignableFrom(
+                    Class.forName("appeng.menu.me.items.PatternEncodingTermMenu")), "encoding toggle mixin not applied");
         } catch (ClassNotFoundException e) {
             helper.fail("class missing: " + e.getMessage());
         }

@@ -2,6 +2,8 @@ package com.ae2emc;
 
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.util.Unit;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTab;
@@ -41,6 +43,15 @@ public final class ModRegistries {
             .registerComponentType("emc_pattern_target", b -> b
                     .persistent(EmcPatternTarget.CODEC)
                     .networkSynchronized(EmcPatternTarget.STREAM_CODEC));
+
+    /**
+     * Marks a normal AE2 pattern (crafting, processing...) as "may use EMC": when it needs an ingredient, AE2 may plan
+     * it through an EMC pattern (EMC Assembler) if the player accepts it in the crafting plan screen.
+     */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Unit>> EMC_ALLOWED = COMPONENTS
+            .registerComponentType("emc_allowed", b -> b
+                    .persistent(Unit.CODEC)
+                    .networkSynchronized(StreamCodec.unit(Unit.INSTANCE)));
 
     public static final DeferredBlock<EmcAssemblerBlock> EMC_ASSEMBLER = BLOCKS.registerBlock("emc_assembler",
             EmcAssemblerBlock::new, BlockBehaviour.Properties.of()

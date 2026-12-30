@@ -20,5 +20,7 @@ public final class ModNetwork {
         // Handlers run on the main (server) thread by default
         registrar.playToServer(EncodeEmcPatternPayload.TYPE, EncodeEmcPatternPayload.STREAM_CODEC,
                 EmcPatternEncoding::handle);
+        registrar.playToServer(SetEmcAllowedPayload.TYPE, SetEmcAllowedPayload.STREAM_CODEC,
+                SetEmcAllowedPayload::handle);
     }
 }

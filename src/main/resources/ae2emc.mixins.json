@@ -6,13 +6,19 @@
   "mixins": [
     "CraftingCpuLogicMixin",
     "ExecutingCraftingJobAccessor",
-    "PatternEncodingTermMenuAccessor"
+    "PatternEncodingTermMenuAccessor",
+    "PatternEncodingTermMenuEmcMixin",
+    "CraftingCalculationMixin",
+    "CraftingTreeNodeMixin",
+    "CraftingTreeProcessAccessor",
+    "CraftConfirmMenuMixin"
   ],
   "client": [
     "AEBaseScreenAccessor",
     "WidgetContainerAccessor",
     "ScreenStyleAccessor",
-    "PatternEncodingTermScreenMixin"
+    "PatternEncodingTermScreenMixin",
+    "CraftConfirmScreenAccessor"
   ],
   "injectors": {
     "defaultRequire": 1

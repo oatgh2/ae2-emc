@@ -18,5 +18,18 @@
   "ae2emc.jei.recipe_too_large": "A receita não cabe na grade de fabricação 3x3",
   "ae2emc.jei.no_ingredients": "Esta receita não tem ingredientes de item ou fluido",
   "ae2emc.jei.info.emc_assembler": "Fabrica itens com EMC do ProjectE pela autofabricação do AE2.\n\n1. No Terminal de Codificação de Padrões, abra a aba Transmutação, escolha um item que você aprendeu e a quantidade, e codifique-o em um Padrão EMC.\n\n2. Coloque o Padrão EMC em um Fornecedor de Padrões e posicione o Montador EMC ao lado do fornecedor, assim como um Montador Molecular.\n\n3. Quando o AE2 fabrica o item, o valor em EMC dele é cobrado do jogador que pediu a fabricação (ou do dono do montador, em pedidos automáticos). Esse jogador precisa estar online e ter EMC suficiente; caso contrário, a etapa aguarda até que tenha.",
-  "ae2emc.transmutation.amount.hint": "Shift: ±10 · Ctrl: ±64"
+  "ae2emc.transmutation.amount.hint": "Shift: ±10 · Ctrl: ±64",
+  "ae2emc.button.emc_allowed": "EMC",
+  "ae2emc.button.emc_allowed.on": "Pode usar EMC: ingredientes que faltarem podem ser gerados pelo Montador EMC (você será perguntado ao craftar)",
+  "ae2emc.button.emc_allowed.off": "Não usa EMC",
+  "ae2emc.pattern.emc_allowed": "Pode usar EMC",
+  "ae2emc.plan.use_emc": "Usar EMC?",
+  "ae2emc.plan.emc_cost": "EMC: %s",
+  "ae2emc.plan.offer": "Os ingredientes que faltam podem ser gerados pelo Montador EMC",
+  "ae2emc.plan.using_emc": "Os ingredientes que faltam serão gerados pelo Montador EMC",
+  "ae2emc.plan.cost_line": "Custo: %s EMC",
+  "ae2emc.plan.your_emc": "Seu EMC: %s",
+  "ae2emc.plan.not_enough": "EMC insuficiente: esses passos vão esperar até você ter",
+  "ae2emc.plan.click_enable": "Clique para usar EMC",
+  "ae2emc.plan.click_disable": "Clique para não usar EMC"
 }
