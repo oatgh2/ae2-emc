@@ -27,7 +27,18 @@ sourceSets.main.resources {
 }
 
 repositories {
-    // Add here additional repositories if required by some of the dependencies below.
+    // AE2 é publicado no Maven Central
+    mavenCentral()
+    // ProjectE só é distribuído pelo CurseForge, então usamos o Curse Maven
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = "CurseMaven"
+                url = "https://www.cursemaven.com"
+            }
+        }
+        filter { includeGroup "curse.maven" }
+    }
 }
 
 base {
@@ -116,6 +127,11 @@ configurations {
 }
 
 dependencies {
+    // Applied Energistics 2
+    implementation "org.appliedenergistics:appliedenergistics2:${ae2_version}"
+    // ProjectE (CurseForge project 226410)
+    implementation "curse.maven:projecte-226410:${projecte_file_id}"
+
     // Example optional mod dependency with JEI
     // The JEI API is declared for compile time use, while the full JEI artifact is used at runtime
     // compileOnly "mezz.jei:jei-${mc_version}-common-api:${jei_version}"
@@ -151,6 +167,8 @@ var generateModMetadata = tasks.register("generateModMetadata", ProcessResources
             mod_name               : mod_name,
             mod_license            : mod_license,
             mod_version            : mod_version,
+            ae2_version_range      : ae2_version_range,
+            projecte_version_range : projecte_version_range,
     ]
     inputs.properties replaceProperties
     expand replaceProperties

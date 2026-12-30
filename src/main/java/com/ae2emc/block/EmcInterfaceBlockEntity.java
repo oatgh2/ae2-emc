@@ -1,0 +1,14 @@
+package com.ae2emc.block;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+
+import com.ae2emc.ModRegistries;
+
+// STUB - to be implemented
+public class EmcInterfaceBlockEntity extends BlockEntity {
+    public EmcInterfaceBlockEntity(BlockPos pos, BlockState state) {
+        super(ModRegistries.EMC_INTERFACE_BE.get(), pos, state);
+    }
+}
