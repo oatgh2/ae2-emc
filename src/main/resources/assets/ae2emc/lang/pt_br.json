@@ -22,5 +22,6 @@
   "ae2emc.button.emc_allowed": "EMC",
   "ae2emc.button.emc_allowed.on": "Pode usar EMC: ingredientes que faltarem são gerados pelo Montador EMC",
   "ae2emc.button.emc_allowed.off": "Não usa EMC",
-  "ae2emc.pattern.emc_allowed": "Pode usar EMC"
+  "ae2emc.pattern.emc_allowed": "Pode usar EMC",
+  "ae2emc.plan.emc_cost": "EMC: %s"
 }
