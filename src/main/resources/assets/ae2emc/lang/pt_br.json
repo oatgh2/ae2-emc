@@ -25,5 +25,7 @@
   "ae2emc.pattern.emc_allowed": "Pode usar EMC",
   "ae2emc.plan.emc_cost": "%s EMC",
   "ae2emc.plan.cell_cost": "Custo: %s EMC",
-  "ae2emc.plan.cell_source": "Gerado pelo Montador EMC"
+  "ae2emc.plan.cell_source": "Gerado pelo Montador EMC",
+  "ae2emc.plan.not_enough": "EMC insuficiente: este craft precisa de %s EMC, você tem %s",
+  "ae2emc.plan.not_enough_short": "EMC insuficiente: faltam %s"
 }

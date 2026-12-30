@@ -17,6 +17,7 @@ import appeng.menu.me.crafting.CraftConfirmMenu;
 import com.ae2emc.network.PlanEmcCostsPayload;
 import com.ae2emc.pattern.EmcPatternDetails;
 import com.ae2emc.pattern.EmcPlanCost;
+import com.ae2emc.emc.EmcHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.PacketDistributor;
 import com.ae2emc.pattern.EmcPlanCostHolder;
@@ -54,6 +55,30 @@ public abstract class CraftConfirmMenuMixin implements EmcPlanCostHolder {
         var menu = (CraftConfirmMenu) (Object) this;
         if (menu.getPlayer() instanceof ServerPlayer player) {
             PacketDistributor.sendToPlayer(player, new PlanEmcCostsPayload(menu.containerId, entries));
+        }
+    }
+
+    /**
+     * A plan that uses EMC only starts if the requester has enough EMC for all of it right now. Plans without EMC are
+     * left alone. Also covers AE2's auto-start path, which calls startJob before the plan is sent to the client.
+     */
+    @Inject(method = "startJob", at = @At("HEAD"), cancellable = true)
+    private void ae2emc$requireEnoughEmc(CallbackInfo ci) {
+        var menu = (CraftConfirmMenu) (Object) this;
+        if (menu.isClientSide() || result == null || result.simulation()) {
+            return;
+        }
+        long cost = EmcPlanCost.of(result);
+        if (cost <= 0 || !(menu.getPlayer() instanceof ServerPlayer player)) {
+            return;
+        }
+        long have = EmcHelper.getEmc(player);
+        if (have < cost) {
+            menu.setAutoStart(false);
+            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("ae2emc.plan.not_enough",
+                    String.format("%,d", cost), String.format("%,d", have))
+                    .withStyle(net.minecraft.ChatFormatting.RED), true);
+            ci.cancel();
         }
     }
 

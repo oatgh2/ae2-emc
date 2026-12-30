@@ -48,6 +48,21 @@ public abstract class CraftConfirmScreenMixin extends AEBaseScreen<CraftConfirmM
         graphics.drawString(font, text, centerX - font.width(text) / 2, y, 0x404040, false);
     }
 
+    /** Start is disabled while the plan needs more EMC than the player has (the server refuses it anyway). */
+    @Inject(method = "updateBeforeRender", at = @At("TAIL"))
+    private void ae2emc$blockStartWithoutEmc(CallbackInfo ci) {
+        long cost = ((EmcPlanCostHolder) getMenu()).ae2emc$getPlanEmcCost();
+        if (cost <= 0) {
+            return;
+        }
+        long have = ae2emc$playerEmc();
+        if (have < cost) {
+            ((CraftConfirmScreenAccessor) this).ae2emc$getStartButton().active = false;
+            setTextContent("cpu_status", Component.translatable("ae2emc.plan.not_enough_short",
+                    String.format("%,d", cost - have)).withColor(0xC02020));
+        }
+    }
+
     private static long ae2emc$playerEmc() {
         var player = Minecraft.getInstance().player;
         if (player == null) {

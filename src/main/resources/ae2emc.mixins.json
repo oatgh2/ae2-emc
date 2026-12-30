@@ -18,7 +18,8 @@
     "ScreenStyleAccessor",
     "PatternEncodingTermScreenMixin",
     "CraftConfirmScreenMixin",
-    "CraftConfirmTableRendererMixin"
+    "CraftConfirmTableRendererMixin",
+    "CraftConfirmScreenAccessor"
   ],
   "injectors": {
     "defaultRequire": 1
