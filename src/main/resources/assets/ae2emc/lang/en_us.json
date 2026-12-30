@@ -31,7 +31,6 @@
   "ae2emc.assembler.owner_label": "Owner: %s",
   "ae2emc.assembler.no_owner_short": "none",
   "ae2emc.assembler.empty": "Nothing generated with EMC yet",
-  "ae2emc.assembler.footer": "%s entries",
   "ae2emc.assembler.clear": "Clear history",
   "ae2emc.assembler.clear_confirm": "Click to confirm",
   "ae2emc.assembler.paid_by": "Paid by %s",
@@ -40,5 +39,13 @@
   "ae2emc.assembler.ago.now": "just now",
   "ae2emc.assembler.ago.minutes": "%s min ago",
   "ae2emc.assembler.ago.hours": "%s h ago",
-  "ae2emc.assembler.ago.days": "%s days ago"
+  "ae2emc.assembler.ago.days": "%s days ago",
+  "ae2emc.assembler.mode_button": "EMC: %s",
+  "ae2emc.assembler.mode.requester": "Requester",
+  "ae2emc.assembler.mode.owner": "Owner",
+  "ae2emc.assembler.mode.both": "Both",
+  "ae2emc.assembler.mode.requester.desc": "Spends the EMC of the player who requested the craft. Automated requests use the owner's EMC.",
+  "ae2emc.assembler.mode.owner.desc": "Always spends the owner's EMC.",
+  "ae2emc.assembler.mode.both.desc": "Spends the requester's EMC first; whatever is missing comes from the owner.",
+  "ae2emc.assembler.mode_owner_only": "Only the owner can change this."
 }

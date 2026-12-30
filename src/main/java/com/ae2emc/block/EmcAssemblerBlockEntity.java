@@ -50,6 +50,8 @@ public class EmcAssemblerBlockEntity extends BlockEntity implements ICraftingMac
     /** EMC spent by this assembler, per requested item and payer (shown in its screen). */
     private final com.ae2emc.ledger.EmcLedger ledger = new com.ae2emc.ledger.EmcLedger();
 
+    private PayerMode payerMode = PayerMode.REQUESTER;
+
     /** Produced outputs waiting to be returned to the pattern provider. */
     private final List<GenericStack> buffer = new ArrayList<>();
     /** Direction (from this assembler) towards the pattern provider that pushed the current job. */
@@ -100,30 +102,52 @@ public class EmcAssemblerBlockEntity extends BlockEntity implements ICraftingMac
             return false;
         }
         var server = level.getServer();
-
-        ServerPlayer payer = CraftRequester.currentPlayer(server);
-        if (payer == null) {
-            payer = EmcHelper.onlinePlayer(server, owner);
-        }
-        if (payer == null) {
-            return false;
-        }
-
         long cost = pattern.getEmcCost();
-        if (cost <= 0 || EmcHelper.extractEmc(payer, cost, true) < cost) {
+        if (cost <= 0) {
             return false;
         }
-        long taken = EmcHelper.extractEmc(payer, cost, false);
-        if (taken < cost) {
+
+        boolean hasRequester = CraftRequester.currentId() != null;
+        ServerPlayer requester = CraftRequester.currentPlayer(server);
+        ServerPlayer ownerPlayer = EmcHelper.onlinePlayer(server, owner);
+        if (hasRequester && requester == null && payerMode != PayerMode.OWNER) {
+            return false; // requester offline: wait for them
+        }
+        boolean same = requester != null && ownerPlayer != null && requester.getUUID().equals(ownerPlayer.getUUID());
+        long[] split = PayerMode.split(payerMode, cost, hasRequester,
+                requester == null ? 0 : EmcHelper.extractEmc(requester, cost, true),
+                ownerPlayer == null ? 0 : EmcHelper.extractEmc(ownerPlayer, cost, true), same);
+        if (split == null) {
+            return false;
+        }
+        ServerPlayer ownerPayer = same ? requester : ownerPlayer;
+        long fromRequester = split[0];
+        long fromOwner = split[1];
+        long takenR = fromRequester > 0 ? EmcHelper.extractEmc(requester, fromRequester, false) : 0;
+        long takenO = fromOwner > 0 ? EmcHelper.extractEmc(ownerPayer, fromOwner, false) : 0;
+        if (takenR < fromRequester || takenO < fromOwner) {
             // Should not happen after a successful simulation; refund and refuse.
-            EmcHelper.insertEmc(payer, taken, false);
+            if (takenR > 0) {
+                EmcHelper.insertEmc(requester, takenR, false);
+            }
+            if (takenO > 0) {
+                EmcHelper.insertEmc(ownerPayer, takenO, false);
+            }
             return false;
         }
 
         var target = pattern.getTarget();
         var request = CraftRequester.currentRequest();
-        ledger.record(request != null ? request : target.item(), payer.getUUID(), payer.getGameProfile().getName(),
-                target.item(), target.amount(), cost, System.currentTimeMillis());
+        var requestKey = request != null ? request : target.item();
+        long now = System.currentTimeMillis();
+        if (takenR > 0) {
+            ledger.record(requestKey, requester.getUUID(), requester.getGameProfile().getName(),
+                    target.item(), target.amount(), takenR, now);
+        }
+        if (takenO > 0) {
+            ledger.record(requestKey, ownerPayer.getUUID(), ownerPayer.getGameProfile().getName(),
+                    target.item(), target.amount(), takenO, now);
+        }
 
         // Outputs are only buffered here: AE2 registers them as "awaited" after pushPattern returns, so they are
         // returned to the provider on the next tick.
@@ -240,6 +264,19 @@ public class EmcAssemblerBlockEntity extends BlockEntity implements ICraftingMac
         return result;
     }
 
+    public PayerMode getPayerMode() {
+        return payerMode;
+    }
+
+    public boolean isOwner(net.minecraft.world.entity.player.Player player) {
+        return owner != null && owner.equals(player.getUUID());
+    }
+
+    public void setPayerMode(PayerMode mode) {
+        this.payerMode = mode;
+        setChanged();
+    }
+
     public com.ae2emc.ledger.EmcLedger getLedger() {
         return ledger;
     }
@@ -279,6 +316,9 @@ public class EmcAssemblerBlockEntity extends BlockEntity implements ICraftingMac
         if (pushDirection != null) {
             tag.putInt("pushDirection", pushDirection.get3DDataValue());
         }
+        if (payerMode != PayerMode.REQUESTER) {
+            tag.putString("payerMode", payerMode.name());
+        }
         if (!ledger.isEmpty() || ledger.totalEmc() > 0) {
             tag.put("ledger", ledger.save(registries));
         }
@@ -295,6 +335,13 @@ public class EmcAssemblerBlockEntity extends BlockEntity implements ICraftingMac
             var stack = GenericStack.readTag(registries, list.getCompound(i));
             if (stack != null && stack.amount() > 0) {
                 buffer.add(stack);
+            }
+        }
+        payerMode = PayerMode.REQUESTER;
+        if (tag.contains("payerMode", Tag.TAG_STRING)) {
+            try {
+                payerMode = PayerMode.valueOf(tag.getString("payerMode"));
+            } catch (IllegalArgumentException ignored) {
             }
         }
         ledger.load(tag.contains("ledger", Tag.TAG_COMPOUND) ? tag.getCompound("ledger") : null, registries);

@@ -141,6 +141,29 @@ public class AE2EmcGameTests {
     }
 
     @GameTest(template = "empty")
+    public static void payerModeSplitsCost(GameTestHelper helper) {
+        var R = com.ae2emc.block.PayerMode.REQUESTER;
+        var O = com.ae2emc.block.PayerMode.OWNER;
+        var B = com.ae2emc.block.PayerMode.BOTH;
+        var split = (java.util.function.Function<long[], String>) a -> a == null ? "null" : a[0] + "/" + a[1];
+        // requester pays; not enough -> refused
+        helper.assertTrue(split.apply(com.ae2emc.block.PayerMode.split(R, 100, true, 150, 1000, false)).equals("100/0"), "R");
+        helper.assertTrue(com.ae2emc.block.PayerMode.split(R, 100, true, 50, 1000, false) == null, "R short");
+        // owner pays
+        helper.assertTrue(split.apply(com.ae2emc.block.PayerMode.split(O, 100, true, 1000, 100, false)).equals("0/100"), "O");
+        helper.assertTrue(com.ae2emc.block.PayerMode.split(O, 100, true, 1000, 99, false) == null, "O short");
+        // both: requester first, owner covers the rest
+        helper.assertTrue(split.apply(com.ae2emc.block.PayerMode.split(B, 100, true, 30, 70, false)).equals("30/70"), "B split");
+        helper.assertTrue(split.apply(com.ae2emc.block.PayerMode.split(B, 100, true, 500, 0, false)).equals("100/0"), "B req");
+        helper.assertTrue(com.ae2emc.block.PayerMode.split(B, 100, true, 30, 69, false) == null, "B short");
+        // automation (no requester): owner pays in every mode
+        helper.assertTrue(split.apply(com.ae2emc.block.PayerMode.split(R, 100, false, 0, 100, false)).equals("0/100"), "auto");
+        // requester is the owner: counted once
+        helper.assertTrue(com.ae2emc.block.PayerMode.split(B, 100, true, 60, 60, true) == null, "same once");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
     public static void requesterMixinsApplied(GameTestHelper helper) {
         try {
             var job = Class.forName("appeng.crafting.execution.ExecutingCraftingJob");

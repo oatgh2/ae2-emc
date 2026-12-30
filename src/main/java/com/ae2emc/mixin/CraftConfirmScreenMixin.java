@@ -16,7 +16,6 @@ import appeng.menu.me.crafting.CraftConfirmMenu;
 
 import net.minecraft.world.entity.player.Inventory;
 
-import moze_intel.projecte.api.capabilities.PECapabilities;
 
 import com.ae2emc.pattern.EmcPlanCostHolder;
 
@@ -41,7 +40,7 @@ public abstract class CraftConfirmScreenMixin extends AEBaseScreen<CraftConfirmM
         // Between AE2's Cancel (x 6..56) and Start (x 162..212) buttons, which sit 25px above the bottom edge
         int centerX = (56 + 162) / 2;
         int y = imageHeight - 25 + 6;
-        boolean enough =ae2emc$playerEmc() >= cost;
+        boolean enough = ((EmcPlanCostHolder) getMenu()).ae2emc$getAvailableEmc() >= cost;
         var text = com.ae2emc.client.PlanEmcCosts.withIcon(
                 Component.translatable("ae2emc.plan.emc_cost", String.format("%,d", cost)),
                 enough ? com.ae2emc.client.PlanEmcCosts.EMC_COLOR : 0xC02020);
@@ -55,24 +54,11 @@ public abstract class CraftConfirmScreenMixin extends AEBaseScreen<CraftConfirmM
         if (cost <= 0) {
             return;
         }
-        long have = ae2emc$playerEmc();
+        long have = ((EmcPlanCostHolder) getMenu()).ae2emc$getAvailableEmc();
         if (have < cost) {
             ((CraftConfirmScreenAccessor) this).ae2emc$getStartButton().active = false;
             setTextContent("cpu_status", Component.translatable("ae2emc.plan.not_enough_short",
                     String.format("%,d", cost - have)).withColor(0xC02020));
         }
-    }
-
-    private static long ae2emc$playerEmc() {
-        var player = Minecraft.getInstance().player;
-        if (player == null) {
-            return 0;
-        }
-        var k = player.getCapability(PECapabilities.KNOWLEDGE_CAPABILITY);
-        if (k == null) {
-            return 0;
-        }
-        var emc = k.getEmc();
-        return emc.bitLength() >= 63 ? Long.MAX_VALUE : emc.longValue();
     }
 }

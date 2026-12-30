@@ -31,7 +31,6 @@
   "ae2emc.assembler.owner_label": "Dono: %s",
   "ae2emc.assembler.no_owner_short": "nenhum",
   "ae2emc.assembler.empty": "Nada gerado com EMC ainda",
-  "ae2emc.assembler.footer": "%s registros",
   "ae2emc.assembler.clear": "Limpar histórico",
   "ae2emc.assembler.clear_confirm": "Clique para confirmar",
   "ae2emc.assembler.paid_by": "Pago por %s",
@@ -40,5 +39,13 @@
   "ae2emc.assembler.ago.now": "agora",
   "ae2emc.assembler.ago.minutes": "há %s min",
   "ae2emc.assembler.ago.hours": "há %s h",
-  "ae2emc.assembler.ago.days": "há %s dias"
+  "ae2emc.assembler.ago.days": "há %s dias",
+  "ae2emc.assembler.mode_button": "EMC: %s",
+  "ae2emc.assembler.mode.requester": "Solicitante",
+  "ae2emc.assembler.mode.owner": "Dono",
+  "ae2emc.assembler.mode.both": "Ambos",
+  "ae2emc.assembler.mode.requester.desc": "Gasta o EMC de quem pediu o craft. Pedidos de automação usam o EMC do dono.",
+  "ae2emc.assembler.mode.owner.desc": "Sempre gasta o EMC do dono.",
+  "ae2emc.assembler.mode.both.desc": "Gasta primeiro o EMC de quem pediu; o que faltar sai do dono.",
+  "ae2emc.assembler.mode_owner_only": "Só o dono pode mudar isso."
 }

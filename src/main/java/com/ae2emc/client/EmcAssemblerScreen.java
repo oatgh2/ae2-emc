@@ -17,9 +17,11 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 import appeng.api.client.AEKeyRendering;
 
+import com.ae2emc.block.PayerMode;
 import com.ae2emc.ledger.LedgerView;
 import com.ae2emc.menu.EmcAssemblerMenu;
 import com.ae2emc.network.ClearLedgerPayload;
+import com.ae2emc.network.SetPayerModePayload;
 
 /** EMC Assembler: history of what it generated, who paid and how much EMC each item cost. */
 public class EmcAssemblerScreen extends AbstractContainerScreen<EmcAssemblerMenu> {
@@ -41,6 +43,8 @@ public class EmcAssemblerScreen extends AbstractContainerScreen<EmcAssemblerMenu
 
     private int scroll;
     private Button clearButton;
+    private Button modeButton;
+    private int lastTooltipKey = -1;
     private long confirmUntil;
 
     public EmcAssemblerScreen(EmcAssemblerMenu menu, Inventory inv, Component title) {
@@ -62,6 +66,10 @@ public class EmcAssemblerScreen extends AbstractContainerScreen<EmcAssemblerMenu
                 confirmUntil = now + 3000; // second click within 3s confirms
             }
         }).bounds(leftPos + W - 8 - 96, topPos + H - 8 - 18, 96, 18).build());
+        modeButton = addRenderableWidget(Button.builder(Component.empty(), b -> {
+            var next = PayerMode.byOrdinal(view().payerMode()).next();
+            PacketDistributor.sendToServer(new SetPayerModePayload(menu.containerId, next.ordinal()));
+        }).bounds(leftPos + 8, topPos + H - 8 - 18, 112, 18).build());
     }
 
     private LedgerView view() {
@@ -79,6 +87,20 @@ public class EmcAssemblerScreen extends AbstractContainerScreen<EmcAssemblerMenu
         clearButton.setMessage(Component.translatable(Util.getMillis() < confirmUntil
                 ? "ae2emc.assembler.clear_confirm"
                 : "ae2emc.assembler.clear"));
+        var mode = PayerMode.byOrdinal(v.payerMode());
+        modeButton.setMessage(Component.translatable("ae2emc.assembler.mode_button",
+                Component.translatable(mode.translationKey())));
+        modeButton.active = v.canChangeMode();
+        int tooltipKey = mode.ordinal() * 2 + (v.canChangeMode() ? 1 : 0);
+        if (tooltipKey != lastTooltipKey) {
+            lastTooltipKey = tooltipKey;
+            modeButton.setTooltip(net.minecraft.client.gui.components.Tooltip.create(
+                Component.translatable(mode.translationKey() + ".desc")
+                        .append(v.canChangeMode() ? Component.empty()
+                                : Component.literal("\n\n").append(Component
+                                        .translatable("ae2emc.assembler.mode_owner_only")
+                                        .withStyle(ChatFormatting.RED)))));
+        }
         scroll = Mth.clamp(scroll, 0, maxScroll());
         super.render(g, mouseX, mouseY, partialTick);
         renderRowTooltip(g, mouseX, mouseY);
@@ -131,8 +153,6 @@ public class EmcAssemblerScreen extends AbstractContainerScreen<EmcAssemblerMenu
         }
         renderScrollbar(g, rows.size());
 
-        g.drawString(font, Component.translatable("ae2emc.assembler.footer", rows.size()), 8, H - 8 - 13,
-                C_MUTED, false);
     }
 
     private void renderRow(GuiGraphics g, LedgerView.Row row, int x, int y, int index, boolean hovered) {

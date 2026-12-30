@@ -9,7 +9,8 @@ import net.minecraft.network.codec.StreamCodec;
 import appeng.api.stacks.AEKey;
 
 /** What the EMC Assembler screen shows; sent to the client only while the screen is open. */
-public record LedgerView(String ownerName, long totalEmc, boolean canClear, List<Row> rows) {
+public record LedgerView(String ownerName, long totalEmc, boolean canClear, int payerMode, boolean canChangeMode,
+        List<Row> rows) {
     public record ItemCost(AEKey item, long amount, long emc) {
         static final StreamCodec<RegistryFriendlyByteBuf, ItemCost> STREAM_CODEC = StreamCodec.composite(
                 AEKey.STREAM_CODEC, ItemCost::item,
@@ -28,12 +29,14 @@ public record LedgerView(String ownerName, long totalEmc, boolean canClear, List
                 Row::new);
     }
 
-    public static final LedgerView EMPTY = new LedgerView("", 0, false, List.of());
+    public static final LedgerView EMPTY = new LedgerView("", 0, false, 0, false, List.of());
 
     public static final StreamCodec<RegistryFriendlyByteBuf, LedgerView> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.STRING_UTF8, LedgerView::ownerName,
             ByteBufCodecs.VAR_LONG, LedgerView::totalEmc,
             ByteBufCodecs.BOOL, LedgerView::canClear,
+            ByteBufCodecs.VAR_INT, LedgerView::payerMode,
+            ByteBufCodecs.BOOL, LedgerView::canChangeMode,
             Row.STREAM_CODEC.apply(ByteBufCodecs.list(EmcLedger.MAX_ENTRIES)), LedgerView::rows,
             LedgerView::new);
 }

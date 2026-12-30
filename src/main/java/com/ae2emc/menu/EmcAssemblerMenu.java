@@ -69,13 +69,23 @@ public class EmcAssemblerMenu extends AbstractContainerMenu {
         }
         ticksSinceSend++;
         var ledger = blockEntity.getLedger();
-        if (ledger.version() != sentVersion && ticksSinceSend >= RESYNC_TICKS) {
-            sentVersion = ledger.version();
+        int version = ledger.version() * 31 + blockEntity.getPayerMode().ordinal();
+        if (version != sentVersion && ticksSinceSend >= RESYNC_TICKS) {
+            sentVersion = version;
             ticksSinceSend = 0;
             var owner = blockEntity.getOwnerName();
             var view = new LedgerView(owner == null ? "" : owner, ledger.totalEmc(),
-                    blockEntity.canClearLedger(sp), ledger.rows());
+                    blockEntity.canClearLedger(sp), blockEntity.getPayerMode().ordinal(), blockEntity.isOwner(sp),
+                    ledger.rows());
             PacketDistributor.sendToPlayer(sp, new AssemblerLedgerPayload(containerId, view));
+        }
+    }
+
+    /** Server: only the owner may change whose EMC is spent. */
+    public void setPayerMode(ServerPlayer sp, com.ae2emc.block.PayerMode mode) {
+        if (blockEntity != null && blockEntity.isOwner(sp)) {
+            blockEntity.setPayerMode(mode);
+            ticksSinceSend = RESYNC_TICKS;
         }
     }
 

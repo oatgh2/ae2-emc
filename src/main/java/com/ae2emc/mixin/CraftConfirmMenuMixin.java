@@ -29,8 +29,17 @@ public abstract class CraftConfirmMenuMixin implements EmcPlanCostHolder {
     @GuiSync(7342)
     public long ae2emc$planEmcCost = 0;
 
+    @Unique
+    @GuiSync(7343)
+    public long ae2emc$availableEmc = 0;
+
     @Shadow
     private ICraftingPlan result;
+
+    @Shadow
+    private appeng.api.networking.IGrid getGrid() {
+        throw new AssertionError();
+    }
 
     @Inject(method = "planJob", at = @At("HEAD"))
     private void ae2emc$resetCost(AEKey what, int amount, CalculationStrategy strategy,
@@ -43,6 +52,10 @@ public abstract class CraftConfirmMenuMixin implements EmcPlanCostHolder {
             target = "Lappeng/menu/me/crafting/CraftConfirmMenu;sendPacketToClient(Lappeng/core/network/ClientboundPacket;)V"))
     private void ae2emc$onPlanReady(CallbackInfo ci) {
         ae2emc$planEmcCost = result != null ? EmcPlanCost.of(result) : 0;
+        var self = (CraftConfirmMenu) (Object) this;
+        ae2emc$availableEmc = ae2emc$planEmcCost > 0 && self.getPlayer() instanceof ServerPlayer sp
+                ? com.ae2emc.pattern.EmcPlanFunds.available(getGrid(), result, sp)
+                : 0;
         var entries = new java.util.ArrayList<PlanEmcCostsPayload.Entry>();
         if (result != null) {
             for (var e : result.patternTimes().entrySet()) {
@@ -72,7 +85,7 @@ public abstract class CraftConfirmMenuMixin implements EmcPlanCostHolder {
         if (cost <= 0 || !(menu.getPlayer() instanceof ServerPlayer player)) {
             return;
         }
-        long have = EmcHelper.getEmc(player);
+        long have = com.ae2emc.pattern.EmcPlanFunds.available(getGrid(), result, player);
         if (have < cost) {
             menu.setAutoStart(false);
             player.displayClientMessage(net.minecraft.network.chat.Component.translatable("ae2emc.plan.not_enough",
@@ -80,6 +93,11 @@ public abstract class CraftConfirmMenuMixin implements EmcPlanCostHolder {
                     .withStyle(net.minecraft.ChatFormatting.RED), true);
             ci.cancel();
         }
+    }
+
+    @Override
+    public long ae2emc$getAvailableEmc() {
+        return ae2emc$availableEmc;
     }
 
     @Override

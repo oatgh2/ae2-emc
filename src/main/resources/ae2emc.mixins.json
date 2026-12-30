@@ -10,7 +10,8 @@
     "PatternEncodingTermMenuEmcMixin",
     "CraftingTreeNodeMixin",
     "CraftingTreeProcessAccessor",
-    "CraftConfirmMenuMixin"
+    "CraftConfirmMenuMixin",
+    "PatternProviderLogicAccessor"
   ],
   "client": [
     "AEBaseScreenAccessor",
