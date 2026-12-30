@@ -11,7 +11,7 @@ public final class EmcPlanCost {
         long total = 0;
         for (var entry : plan.patternTimes().entrySet()) {
             if (entry.getKey() instanceof EmcPatternDetails emc) {
-                total = saturatedAdd(total, saturatedMul(emc.getEmcCost(), entry.getValue()));
+                total = saturatedAdd(total, times(emc.getEmcCost(), entry.getValue()));
             }
         }
         return total;
@@ -22,7 +22,8 @@ public final class EmcPlanCost {
         return ((a ^ r) & (b ^ r)) < 0 ? Long.MAX_VALUE : r;
     }
 
-    private static long saturatedMul(long a, long b) {
+    /** a × b, saturating at Long.MAX_VALUE. */
+    public static long times(long a, long b) {
         long hi = Math.multiplyHigh(a, b);
         long lo = a * b;
         return (hi == 0 && lo >= 0) ? lo : Long.MAX_VALUE;

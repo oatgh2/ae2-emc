@@ -14,7 +14,11 @@ import appeng.api.stacks.AEKey;
 import appeng.menu.guisync.GuiSync;
 import appeng.menu.me.crafting.CraftConfirmMenu;
 
+import com.ae2emc.network.PlanEmcCostsPayload;
+import com.ae2emc.pattern.EmcPatternDetails;
 import com.ae2emc.pattern.EmcPlanCost;
+import net.minecraft.server.level.ServerPlayer;
+import net.neoforged.neoforge.network.PacketDistributor;
 import com.ae2emc.pattern.EmcPlanCostHolder;
 
 /** Syncs to the client how much EMC the crafting plan shown in the confirm screen will spend. */
@@ -38,6 +42,19 @@ public abstract class CraftConfirmMenuMixin implements EmcPlanCostHolder {
             target = "Lappeng/menu/me/crafting/CraftConfirmMenu;sendPacketToClient(Lappeng/core/network/ClientboundPacket;)V"))
     private void ae2emc$onPlanReady(CallbackInfo ci) {
         ae2emc$planEmcCost = result != null ? EmcPlanCost.of(result) : 0;
+        var entries = new java.util.ArrayList<PlanEmcCostsPayload.Entry>();
+        if (result != null) {
+            for (var e : result.patternTimes().entrySet()) {
+                if (e.getKey() instanceof EmcPatternDetails emc) {
+                    long cost = EmcPlanCost.times(emc.getEmcCost(), e.getValue());
+                    entries.add(new PlanEmcCostsPayload.Entry(emc.getPrimaryOutput().what(), cost));
+                }
+            }
+        }
+        var menu = (CraftConfirmMenu) (Object) this;
+        if (menu.getPlayer() instanceof ServerPlayer player) {
+            PacketDistributor.sendToPlayer(player, new PlanEmcCostsPayload(menu.containerId, entries));
+        }
     }
 
     @Override

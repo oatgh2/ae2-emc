@@ -38,12 +38,14 @@ public abstract class CraftConfirmScreenMixin extends AEBaseScreen<CraftConfirmM
             return;
         }
         var font = Minecraft.getInstance().font;
-        var text = Component.translatable("ae2emc.plan.emc_cost", String.format("%,d", cost));
         // Between AE2's Cancel (x 6..56) and Start (x 162..212) buttons, which sit 25px above the bottom edge
         int centerX = (56 + 162) / 2;
         int y = imageHeight - 25 + 6;
-        int color = ae2emc$playerEmc() >= cost ? 0x7A3FB8 : 0xC02020;
-        graphics.drawString(font, text, centerX - font.width(text) / 2, y, color, false);
+        boolean enough =ae2emc$playerEmc() >= cost;
+        var text = com.ae2emc.client.PlanEmcCosts.withIcon(
+                Component.translatable("ae2emc.plan.emc_cost", String.format("%,d", cost)),
+                enough ? com.ae2emc.client.PlanEmcCosts.EMC_COLOR : 0xC02020);
+        graphics.drawString(font, text, centerX - font.width(text) / 2, y, 0x404040, false);
     }
 
     private static long ae2emc$playerEmc() {

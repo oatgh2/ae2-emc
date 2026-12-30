@@ -17,7 +17,8 @@
     "WidgetContainerAccessor",
     "ScreenStyleAccessor",
     "PatternEncodingTermScreenMixin",
-    "CraftConfirmScreenMixin"
+    "CraftConfirmScreenMixin",
+    "CraftConfirmTableRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 1
