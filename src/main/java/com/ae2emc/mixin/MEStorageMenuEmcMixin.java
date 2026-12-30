@@ -32,6 +32,12 @@ public abstract class MEStorageMenuEmcMixin {
     private int ae2emc$ticks = AE2EMC_REFRESH_TICKS;
     @Unique
     private long ae2emc$shownEmc = -1;
+    @Unique
+    private long ae2emc$sentEmc = Long.MIN_VALUE;
+
+    @org.spongepowered.asm.mixin.Shadow
+    @org.spongepowered.asm.mixin.Final
+    private appeng.menu.me.common.IncrementalUpdateHelper updateHelper;
 
     @ModifyExpressionValue(method = "broadcastChanges", at = @At(value = "INVOKE",
             target = "Lappeng/api/storage/MEStorage;getAvailableStacks()Lappeng/api/stacks/KeyCounter;"))
@@ -47,6 +53,12 @@ public abstract class MEStorageMenuEmcMixin {
         }
         if (ae2emc$shownEmc > 0) {
             available.add(EmcKey.INSTANCE, ae2emc$shownEmc);
+        }
+        // AE2 only sends keys the network reported as changed; our entry is not in the network, so flag it
+        // ourselves when its value changes and on full updates (terminal just opened / reset).
+        if (ae2emc$shownEmc != ae2emc$sentEmc || (updateHelper.isFullUpdate() && ae2emc$shownEmc > 0)) {
+            updateHelper.addChange(EmcKey.INSTANCE);
+            ae2emc$sentEmc = ae2emc$shownEmc;
         }
         return available;
     }
