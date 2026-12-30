@@ -1,0 +1,24 @@
+package com.ae2emc.network;
+
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+
+import com.ae2emc.AE2Emc;
+
+/** Registers AE2 EMC's network payloads (mod bus event, routed automatically). */
+@EventBusSubscriber(modid = AE2Emc.MODID)
+public final class ModNetwork {
+    private static final String PROTOCOL_VERSION = "1";
+
+    private ModNetwork() {
+    }
+
+    @SubscribeEvent
+    public static void register(RegisterPayloadHandlersEvent event) {
+        var registrar = event.registrar(PROTOCOL_VERSION);
+        // Handlers run on the main (server) thread by default
+        registrar.playToServer(EncodeEmcPatternPayload.TYPE, EncodeEmcPatternPayload.STREAM_CODEC,
+                EmcPatternEncoding::handle);
+    }
+}

@@ -1,6 +1,6 @@
 {
   "replace": false,
   "values": [
-    "ae2emc:emc_interface"
+    "ae2emc:emc_assembler"
   ]
 }

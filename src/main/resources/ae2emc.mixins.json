@@ -5,9 +5,15 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "CraftingCpuLogicMixin",
-    "ExecutingCraftingJobAccessor"
+    "ExecutingCraftingJobAccessor",
+    "PatternEncodingTermMenuAccessor"
   ],
-  "client": [],
+  "client": [
+    "AEBaseScreenAccessor",
+    "WidgetContainerAccessor",
+    "ScreenStyleAccessor",
+    "PatternEncodingTermScreenMixin"
+  ],
   "injectors": {
     "defaultRequire": 1
   }
