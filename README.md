@@ -1,25 +1,41 @@
+# AE2 EMC
 
-Installation information
-=======
+Liga o EMC do [ProjectE](https://github.com/sinkillerj/ProjectE) ao [Applied Energistics 2](https://github.com/AppliedEnergistics/Applied-Energistics-2).
 
-This template repository can be directly cloned to get you started with a new
-mod. Simply create a new repository cloned from this one, by following the
-instructions provided by [GitHub](https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-repository-from-a-template).
+*Links ProjectE's EMC with Applied Energistics 2.*
 
-Once you have your clone, simply open the repository in the IDE of your choice. The usual recommendation for an IDE is either IntelliJ IDEA or Eclipse.
+**Minecraft 1.21.1 · NeoForge 21.1.224+ · AE2 19.2+ · ProjectE 1.1.0+ · JEI opcional**
 
-If at any point you are missing libraries in your IDE, or you've run into problems you can
-run `gradlew --refresh-dependencies` to refresh the local cache. `gradlew clean` to reset everything 
-{this does not affect your code} and then start the process again.
+## Blocos
 
-Mapping Names:
-============
-By default, the MDK is configured to use the official mapping names from Mojang for methods and fields 
-in the Minecraft codebase. These names are covered by a specific license. All modders should be aware of this
-license. For the latest license text, refer to the mapping file itself, or the reference copy here:
-https://github.com/NeoForged/NeoForm/blob/main/Mojang.md
+| Bloco | O que faz |
+|---|---|
+| **Montador EMC** (EMC Assembler) | Fica ao lado de um Pattern Provider, como o Molecular Assembler. Executa Padrões EMC cobrando EMC de quem pediu o craft, do dono ou dos dois. Tem histórico do que gerou. |
+| **Desmontador EMC** (EMC Disassembler) | Nó da rede ME. Com ele, o clique do meio num item do terminal abre a janela de quantidade com a aba **Queimar**, que transforma itens da rede em EMC. |
+| **Leitor de EMC** (EMC Reader) | Nó da rede ME. Os terminais da rede mostram uma linha "EMC" só de leitura com o saldo do jogador, do dono ou dos dois. |
 
-Additional Resources: 
-==========
-Community Documentation: https://docs.neoforged.net/  
-NeoForged Discord: https://discord.neoforged.net/
+## Como usar
+
+1. **Codificar:** no Terminal de Codificação de Padrões, a aba **Transmutação** lista os itens que você aprendeu no ProjectE e gera Padrões EMC.
+2. **Pode usar EMC:** ligue o botão EMC ao codificar um padrão comum. Quando faltar um ingrediente na rede, o AE2 usa um Padrão EMC para gerá-lo.
+3. **Crafting Plan:** mostra o custo em EMC por item e o total, e bloqueia o Start se faltar EMC.
+
+## Compilar
+
+```bash
+./gradlew build            # jar em build/libs/
+./gradlew runClient        # abre o jogo com o mod
+./gradlew runGameTestServer
+```
+
+## Publicar uma versão
+
+Crie e envie uma tag `vX.Y.Z`. O workflow `release.yml` compila, roda os testes, cria a release no GitHub e envia o jar para o CurseForge.
+
+```bash
+git tag v1.0.0 && git push origin v1.0.0
+```
+
+## Licença
+
+[MIT](LICENSE)

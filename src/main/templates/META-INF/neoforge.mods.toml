@@ -42,11 +42,11 @@ displayName="${mod_name}" #mandatory
 #credits="" #optional
 
 # The authors of the mod, displayed in the mod UI (optional)
-#authors=""
+authors="Gabriel Vinicius"
 
 # The description text for the mod (multi line!) (#mandatory)
 description='''
-Example mod description.
+Links ProjectE EMC with Applied Energistics 2: encode transmutation patterns, craft missing ingredients with EMC through the EMC Assembler, burn network items into EMC with the EMC Disassembler and see your EMC in ME terminals with the EMC Reader.
 '''
 
 # The [[mixins]] block allows you to declare your mixin config to FML so that it gets loaded.
