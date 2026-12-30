@@ -24,6 +24,8 @@ public final class PlanEmcCosts {
     public static final int EMC_COLOR = 0x9A4FE0;
     private static final Style ICON_STYLE = Style.EMPTY.withFont(AE2Emc.id("emc")).withColor(ChatFormatting.WHITE);
 
+    private static final char ICON_CHAR = 0xE000;
+
     private static int containerId = -1;
     private static final Map<AEKey, Long> COSTS = new HashMap<>();
 
@@ -51,16 +53,18 @@ public final class PlanEmcCosts {
 
     /** "◆ 16,384 EMC" with the EMC icon. */
     public static MutableComponent withIcon(Component text) {
-        return Component.literal("").withStyle(ICON_STYLE)
-                .append(Component.literal(" "))
-                .append(text.copy().withColor(EMC_COLOR));
+        return withIcon(text, EMC_COLOR);
     }
 
-    /** Same, with the text in another color (e.g. red when the player can't afford it). */
+    /**
+     * Icon + text in the given color. The parts are siblings of an empty root: a sibling inherits its parent's style,
+     * so making the icon the parent would draw the text with the icon font too.
+     */
     public static MutableComponent withIcon(Component text, int color) {
-        var c = withIcon(text);
-        c.getSiblings().set(1, text.copy().withColor(color));
-        return c;
+        return Component.empty()
+                .append(Component.literal(String.valueOf(ICON_CHAR)).withStyle(ICON_STYLE))
+                .append(Component.literal(" "))
+                .append(text.copy().withColor(color));
     }
 
     public static String format(long emc) {
