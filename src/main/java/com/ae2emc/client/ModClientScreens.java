@@ -16,5 +16,12 @@ public final class ModClientScreens {
     @SubscribeEvent
     static void registerScreens(RegisterMenuScreensEvent event) {
         event.register(ModRegistries.EMC_ASSEMBLER_MENU.get(), EmcAssemblerScreen::new);
+        event.register(ModRegistries.EMC_READER_MENU.get(), EmcReaderScreen::new);
+    }
+
+    @SubscribeEvent
+    static void clientSetup(net.neoforged.fml.event.lifecycle.FMLClientSetupEvent event) {
+        event.enqueueWork(() -> appeng.api.client.AEKeyRendering.register(com.ae2emc.emc.EmcKeyType.INSTANCE,
+                com.ae2emc.emc.EmcKey.class, new EmcKeyRenderHandler()));
     }
 }

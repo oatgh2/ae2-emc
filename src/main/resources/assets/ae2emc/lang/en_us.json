@@ -47,5 +47,17 @@
   "ae2emc.assembler.mode.requester.desc": "Spends the EMC of the player who requested the craft. Automated requests use the owner's EMC.",
   "ae2emc.assembler.mode.owner.desc": "Always spends the owner's EMC.",
   "ae2emc.assembler.mode.both.desc": "Spends the requester's EMC first; whatever is missing comes from the owner.",
-  "ae2emc.assembler.mode_owner_only": "Only the owner can change this."
+  "ae2emc.assembler.mode_owner_only": "Only the owner can change this.",
+  "block.ae2emc.emc_reader": "EMC Reader",
+  "ae2emc.key.emc": "EMC",
+  "ae2emc.keytype.emc": "EMC",
+  "ae2emc.reader.mode_button": "Shows: %s",
+  "ae2emc.reader.mode.requester.desc": "Each player sees their own EMC in the terminals of this network.",
+  "ae2emc.reader.mode.owner.desc": "Everyone sees the owner's EMC.",
+  "ae2emc.reader.mode.both.desc": "Each player sees their own EMC plus the owner's.",
+  "ae2emc.reader.online": "Connected",
+  "ae2emc.reader.offline": "Not connected",
+  "ae2emc.reader.you_see": "Your terminals show:",
+  "ae2emc.reader.nothing": "nothing",
+  "ae2emc.reader.jei": "Connect the EMC Reader to an ME network (it uses a channel). Terminals on that network then show an EMC entry, read-only: clicking it does nothing. The owner chooses whose EMC is shown: the viewer's, the owner's or both."
 }

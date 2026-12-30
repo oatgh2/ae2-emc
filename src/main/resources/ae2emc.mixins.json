@@ -11,7 +11,8 @@
     "CraftingTreeNodeMixin",
     "CraftingTreeProcessAccessor",
     "CraftConfirmMenuMixin",
-    "PatternProviderLogicAccessor"
+    "PatternProviderLogicAccessor",
+    "MEStorageMenuEmcMixin"
   ],
   "client": [
     "AEBaseScreenAccessor",

@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IGI",
+    "LTL",
+    "ICI"
+  ],
+  "key": {
+    "I": { "item": "minecraft:iron_ingot" },
+    "G": { "item": "ae2:quartz_glass" },
+    "L": { "item": "ae2:logic_processor" },
+    "T": { "item": "projecte:transmutation_table" },
+    "C": { "item": "ae2:fluix_glass_cable" }
+  },
+  "result": {
+    "id": "ae2emc:emc_reader",
+    "count": 1
+  }
+}

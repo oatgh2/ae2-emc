@@ -47,6 +47,26 @@ public final class EmcHelper {
         return k.getEmc().min(LONG_MAX).max(BigInteger.ZERO).longValue();
     }
 
+    /**
+     * Read-only EMC of any player, online or offline (ProjectE keeps a read-only view of offline players). Use for
+     * display only; it may touch the disk for offline players, so callers should cache it.
+     */
+    public static long peekEmc(@Nullable MinecraftServer server, @Nullable UUID player) {
+        if (player == null) {
+            return 0;
+        }
+        var online = onlinePlayer(server, player);
+        if (online != null) {
+            return getEmc(online);
+        }
+        try {
+            var k = moze_intel.projecte.api.proxy.ITransmutationProxy.INSTANCE.getKnowledgeProviderFor(player);
+            return k == null ? 0 : k.getEmc().min(LONG_MAX).max(BigInteger.ZERO).longValue();
+        } catch (RuntimeException e) {
+            return 0;
+        }
+    }
+
     /** Removes up to {@code amount} EMC. Returns what was (or would be) removed. */
     public static long extractEmc(@Nullable ServerPlayer player, long amount, boolean simulate) {
         var k = knowledge(player);

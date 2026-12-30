@@ -62,6 +62,13 @@ public final class ModRegistries {
     public static final DeferredItem<BlockItem> EMC_ASSEMBLER_ITEM = ITEMS.registerSimpleBlockItem("emc_assembler",
             EMC_ASSEMBLER);
 
+    public static final DeferredBlock<com.ae2emc.reader.EmcReaderBlock> EMC_READER = BLOCKS.registerBlock(
+            "emc_reader", com.ae2emc.reader.EmcReaderBlock::new, BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_PURPLE).strength(2.2f, 11f).sound(SoundType.METAL)
+                    .requiresCorrectToolForDrops());
+    public static final DeferredItem<BlockItem> EMC_READER_ITEM = ITEMS.registerSimpleBlockItem("emc_reader",
+            EMC_READER);
+
     public static final DeferredItem<Item> EMC_PATTERN = ITEMS.register("emc_pattern",
             () -> PatternDetailsHelper.encodedPatternItemBuilder(EmcPatternDetails::decode).build());
 
@@ -74,11 +81,23 @@ public final class ModRegistries {
             .register("emc_assembler", () -> net.neoforged.neoforge.common.extensions.IMenuTypeExtension
                     .create(com.ae2emc.menu.EmcAssemblerMenu::new));
 
+    @SuppressWarnings("DataFlowIssue")
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.ae2emc.reader.EmcReaderBlockEntity>> EMC_READER_BE = BLOCK_ENTITIES
+            .register("emc_reader", () -> BlockEntityType.Builder
+                    .of(com.ae2emc.reader.EmcReaderBlockEntity::new, EMC_READER.get()).build(null));
+
+    public static final DeferredHolder<net.minecraft.world.inventory.MenuType<?>, net.minecraft.world.inventory.MenuType<com.ae2emc.reader.EmcReaderMenu>> EMC_READER_MENU = MENUS
+            .register("emc_reader", () -> net.neoforged.neoforge.common.extensions.IMenuTypeExtension
+                    .create(com.ae2emc.reader.EmcReaderMenu::new));
+
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TAB = TABS.register("main",
             () -> CreativeModeTab.builder()
                     .title(Component.translatable("itemGroup.ae2emc"))
                     .icon(() -> EMC_ASSEMBLER_ITEM.get().getDefaultInstance())
-                    .displayItems((params, output) -> output.accept(EMC_ASSEMBLER_ITEM.get()))
+                    .displayItems((params, output) -> {
+                        output.accept(EMC_ASSEMBLER_ITEM.get());
+                        output.accept(EMC_READER_ITEM.get());
+                    })
                     .build());
 
     static void register(IEventBus bus) {
@@ -88,5 +107,8 @@ public final class ModRegistries {
         COMPONENTS.register(bus);
         MENUS.register(bus);
         TABS.register(bus);
+        bus.addListener((net.neoforged.neoforge.registries.RegisterEvent e) -> e.register(
+                appeng.api.stacks.AEKeyType.REGISTRY_KEY, com.ae2emc.emc.EmcKeyType.ID,
+                () -> com.ae2emc.emc.EmcKeyType.INSTANCE));
     }
 }

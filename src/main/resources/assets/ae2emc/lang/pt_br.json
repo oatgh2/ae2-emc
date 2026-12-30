@@ -47,5 +47,17 @@
   "ae2emc.assembler.mode.requester.desc": "Gasta o EMC de quem pediu o craft. Pedidos de automação usam o EMC do dono.",
   "ae2emc.assembler.mode.owner.desc": "Sempre gasta o EMC do dono.",
   "ae2emc.assembler.mode.both.desc": "Gasta primeiro o EMC de quem pediu; o que faltar sai do dono.",
-  "ae2emc.assembler.mode_owner_only": "Só o dono pode mudar isso."
+  "ae2emc.assembler.mode_owner_only": "Só o dono pode mudar isso.",
+  "block.ae2emc.emc_reader": "Leitor de EMC",
+  "ae2emc.key.emc": "EMC",
+  "ae2emc.keytype.emc": "EMC",
+  "ae2emc.reader.mode_button": "Mostra: %s",
+  "ae2emc.reader.mode.requester.desc": "Cada jogador vê o próprio EMC nos terminais desta rede.",
+  "ae2emc.reader.mode.owner.desc": "Todos veem o EMC do dono.",
+  "ae2emc.reader.mode.both.desc": "Cada jogador vê o próprio EMC somado ao do dono.",
+  "ae2emc.reader.online": "Conectado",
+  "ae2emc.reader.offline": "Desconectado",
+  "ae2emc.reader.you_see": "Seus terminais mostram:",
+  "ae2emc.reader.nothing": "nada",
+  "ae2emc.reader.jei": "Conecte o Leitor de EMC numa rede ME (ele usa um canal). Os terminais dessa rede passam a mostrar uma linha de EMC, só para leitura: clicar nela não faz nada. O dono escolhe de quem é o EMC mostrado: de quem olha, do dono ou dos dois."
 }

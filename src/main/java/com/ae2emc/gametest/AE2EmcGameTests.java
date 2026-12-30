@@ -163,6 +163,38 @@ public class AE2EmcGameTests {
         helper.succeed();
     }
 
+    @GameTest(template = "empty", timeoutTicks = 100)
+    public static void emcReaderJoinsNetworkAsActiveMachine(GameTestHelper helper) {
+        helper.assertTrue(appeng.api.stacks.AEKeyTypes.get(com.ae2emc.emc.EmcKeyType.ID) != null,
+                "EMC key type not registered");
+        var cell = net.minecraft.core.registries.BuiltInRegistries.BLOCK
+                .get(net.minecraft.resources.ResourceLocation.parse("ae2:creative_energy_cell"));
+        helper.setBlock(new net.minecraft.core.BlockPos(0, 1, 1), cell);
+        helper.setBlock(new net.minecraft.core.BlockPos(1, 1, 1), com.ae2emc.ModRegistries.EMC_READER.get());
+        helper.succeedWhen(() -> {
+            var be = helper.getBlockEntity(new net.minecraft.core.BlockPos(1, 1, 1));
+            helper.assertTrue(be instanceof com.ae2emc.reader.EmcReaderBlockEntity, "no reader BE");
+            var reader = (com.ae2emc.reader.EmcReaderBlockEntity) be;
+            var node = reader.getMainNode();
+            helper.assertTrue(node != null && reader.isNodeActive(), "reader not active on the network");
+            helper.assertTrue(node.getGrid().getActiveMachines(com.ae2emc.reader.EmcReaderBlockEntity.class)
+                    .contains(reader), "reader not listed as active machine");
+        });
+    }
+
+    @GameTest(template = "empty")
+    public static void emcReaderModesPickAccounts(GameTestHelper helper) {
+        var viewer = java.util.UUID.randomUUID();
+        var owner = java.util.UUID.randomUUID();
+        var L = (java.util.function.BiFunction<com.ae2emc.block.PayerMode, java.util.UUID, java.util.List<java.util.UUID>>)
+                (m, o) -> com.ae2emc.reader.EmcReaderLogic.accountsFor(m, viewer, o);
+        helper.assertTrue(L.apply(com.ae2emc.block.PayerMode.REQUESTER, owner).equals(java.util.List.of(viewer)), "R");
+        helper.assertTrue(L.apply(com.ae2emc.block.PayerMode.OWNER, owner).equals(java.util.List.of(owner)), "O");
+        helper.assertTrue(L.apply(com.ae2emc.block.PayerMode.BOTH, owner).equals(java.util.List.of(viewer, owner)), "B");
+        helper.assertTrue(L.apply(com.ae2emc.block.PayerMode.BOTH, viewer).equals(java.util.List.of(viewer)), "B self");
+        helper.succeed();
+    }
+
     @GameTest(template = "empty")
     public static void requesterMixinsApplied(GameTestHelper helper) {
         try {
@@ -173,6 +205,8 @@ public class AE2EmcGameTests {
             Class.forName("appeng.crafting.execution.CraftingCpuLogic");
             Class.forName("appeng.crafting.CraftingTreeNode");
             Class.forName("appeng.crafting.CraftingTreeProcess");
+            Class.forName("appeng.menu.me.common.MEStorageMenu");
+            Class.forName("appeng.helpers.patternprovider.PatternProviderLogic");
             Class.forName("appeng.menu.me.items.PatternEncodingTermMenu");
             helper.assertTrue(com.ae2emc.pattern.EmcToggleHolder.class.isAssignableFrom(
                     Class.forName("appeng.menu.me.items.PatternEncodingTermMenu")), "encoding toggle mixin not applied");

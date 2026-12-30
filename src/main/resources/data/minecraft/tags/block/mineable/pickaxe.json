@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "ae2emc:emc_assembler"
+    "ae2emc:emc_assembler",
+    "ae2emc:emc_reader"
   ]
 }
