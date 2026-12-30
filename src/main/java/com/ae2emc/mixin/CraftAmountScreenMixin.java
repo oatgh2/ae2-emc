@@ -43,9 +43,9 @@ public abstract class CraftAmountScreenMixin extends AEBaseScreen<CraftAmountMen
     @Unique
     private boolean ae2emc$modeChosen;
     @Unique
-    private Button ae2emc$craftTab;
+    private com.ae2emc.client.Ae2TabButton ae2emc$craftTab;
     @Unique
-    private Button ae2emc$burnTab;
+    private com.ae2emc.client.Ae2TabButton ae2emc$burnTab;
 
     private CraftAmountScreenMixin(CraftAmountMenu menu, Inventory inv, Component title, ScreenStyle style) {
         super(menu, inv, title, style);
@@ -59,11 +59,16 @@ public abstract class CraftAmountScreenMixin extends AEBaseScreen<CraftAmountMen
     @Override
     protected void init() {
         super.init();
-        int w = 64;
-        ae2emc$craftTab = addRenderableWidget(Button.builder(Component.translatable("ae2emc.burn.tab_craft"),
-                b -> ae2emc$setBurn(false)).bounds(leftPos + 4, topPos - 18, w, 18).build());
-        ae2emc$burnTab = addRenderableWidget(Button.builder(Component.translatable("ae2emc.burn.tab_burn"),
-                b -> ae2emc$setBurn(true)).bounds(leftPos + 4 + w + 2, topPos - 18, w, 18).build());
+        int w = 66;
+        int h = 22;
+        int x0 = leftPos + 26; // right of AE2's "?" help button
+        ae2emc$craftTab = addRenderableWidget(new com.ae2emc.client.Ae2TabButton(x0, topPos - h, w, h,
+                Component.translatable("ae2emc.burn.tab_craft"),
+                new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.CRAFTING_TABLE), null,
+                () -> ae2emc$setBurn(false)));
+        ae2emc$burnTab = addRenderableWidget(new com.ae2emc.client.Ae2TabButton(x0 + w + 1, topPos - h, w, h,
+                Component.translatable("ae2emc.burn.tab_burn"), null,
+                com.ae2emc.client.EmcKeyRenderHandler.TEXTURE, () -> ae2emc$setBurn(true)));
         ae2emc$craftTab.visible = false;
         ae2emc$burnTab.visible = false;
     }
@@ -93,8 +98,9 @@ public abstract class CraftAmountScreenMixin extends AEBaseScreen<CraftAmountMen
         } else if (!ae2emc$modeChosen) {
             ae2emc$burnMode = false;
         }
-        ae2emc$craftTab.active = ae2emc$burnMode && data.ae2emc$isCraftable();
-        ae2emc$burnTab.active = !ae2emc$burnMode;
+        ae2emc$craftTab.active = data.ae2emc$isCraftable();
+        ae2emc$craftTab.setSelected(!ae2emc$burnMode);
+        ae2emc$burnTab.setSelected(ae2emc$burnMode);
         if (ae2emc$burnMode) {
             long available = data.ae2emc$available();
             amountToCraft.setMaxValue(Math.max(1, Math.min(available, Integer.MAX_VALUE)));
@@ -123,20 +129,26 @@ public abstract class CraftAmountScreenMixin extends AEBaseScreen<CraftAmountMen
             return;
         }
         var data = ae2emc$data();
-        int top = imageHeight + 4;
-        g.fill(0, top, imageWidth, top + 30, 0xE0201A2C);
-        g.fill(0, top, imageWidth, top + 1, 0xFF9A4FE0);
+        int top = imageHeight + 2;
+        int boxW = imageWidth;
+        int boxH = 30;
+        int B = com.ae2emc.client.Ae2TabButton.BORDER;
+        g.fill(0, top, boxW, top + boxH, B);
+        g.fill(1, top + 1, boxW - 1, top + boxH - 1, com.ae2emc.client.Ae2TabButton.LIGHT);
+        g.fill(2, top + 2, boxW - 1, top + boxH - 1, com.ae2emc.client.Ae2TabButton.SHADOW);
+        g.fill(2, top + 2, boxW - 2, top + boxH - 2, com.ae2emc.client.Ae2TabButton.FACE);
         g.drawString(font, Component.translatable("ae2emc.burn.available",
-                PlanEmcCosts.format(data.ae2emc$available())), 6, top + 5, 0xE0E0E0, false);
+                PlanEmcCosts.format(data.ae2emc$available())), 8, top + 6, 0x404040, false);
         long unit = data.ae2emc$unitEmc();
         Component gives;
         if (unit <= 0) {
-            gives = Component.translatable("ae2emc.burn.no_value_short").withColor(0xFF6060);
+            gives = Component.translatable("ae2emc.burn.no_value_short").withColor(0xC02020);
         } else {
             long amount = amountToCraft.getLongValue().orElse(0);
             long total = amount > 0 && unit > Long.MAX_VALUE / amount ? Long.MAX_VALUE : unit * amount;
-            gives = PlanEmcCosts.withIcon(Component.translatable("ae2emc.burn.gives", PlanEmcCosts.format(total)));
+            gives = PlanEmcCosts.withIcon(Component.translatable("ae2emc.burn.gives", PlanEmcCosts.format(total)),
+                    PlanEmcCosts.EMC_COLOR);
         }
-        g.drawString(font, gives, 6, top + 17, 0xFFFFFF, false);
+        g.drawString(font, gives, 8, top + 17, PlanEmcCosts.EMC_COLOR, false);
     }
 }
