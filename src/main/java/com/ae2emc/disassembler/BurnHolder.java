@@ -12,5 +12,8 @@ public interface BurnHolder {
 
     long ae2emc$unitEmc();
 
+    /** EMC of the player looking at the window. */
+    long ae2emc$playerEmc();
+
     void ae2emc$burn(ServerPlayer player, long amount);
 }

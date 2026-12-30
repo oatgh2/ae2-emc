@@ -32,6 +32,9 @@ public abstract class CraftAmountMenuMixin extends AEBaseMenu implements BurnHol
     @GuiSync(7348)
     public long ae2emc$unitEmc;
     @Unique
+    @GuiSync(7349)
+    public long ae2emc$playerEmc;
+    @Unique
     private int ae2emc$ticks = 10;
 
     @Shadow
@@ -52,6 +55,9 @@ public abstract class CraftAmountMenuMixin extends AEBaseMenu implements BurnHol
 
     @Unique
     private void ae2emc$refresh() {
+        if (getPlayer() instanceof ServerPlayer sp) {
+            ae2emc$playerEmc = com.ae2emc.emc.EmcHelper.getEmc(sp);
+        }
         var host = getActionHost();
         var node = host == null ? null : host.getActionableNode();
         if (node == null || !node.isActive() || whatToCraft == null) {
@@ -83,6 +89,11 @@ public abstract class CraftAmountMenuMixin extends AEBaseMenu implements BurnHol
     @Override
     public long ae2emc$unitEmc() {
         return ae2emc$unitEmc;
+    }
+
+    @Override
+    public long ae2emc$playerEmc() {
+        return ae2emc$playerEmc;
     }
 
     @Override

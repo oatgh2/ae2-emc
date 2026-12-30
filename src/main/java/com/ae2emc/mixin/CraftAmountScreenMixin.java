@@ -61,7 +61,7 @@ public abstract class CraftAmountScreenMixin extends AEBaseScreen<CraftAmountMen
         super.init();
         int w = 66;
         int h = 22;
-        int x0 = leftPos + 26; // right of AE2's "?" help button
+        int x0 = leftPos + 15; // right of AE2's "?" help button
         ae2emc$craftTab = addRenderableWidget(new com.ae2emc.client.Ae2TabButton(x0, topPos - h, w, h,
                 Component.translatable("ae2emc.burn.tab_craft"),
                 new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.CRAFTING_TABLE), null,
@@ -131,7 +131,7 @@ public abstract class CraftAmountScreenMixin extends AEBaseScreen<CraftAmountMen
         var data = ae2emc$data();
         int top = imageHeight + 2;
         int boxW = imageWidth;
-        int boxH = 30;
+        int boxH = 42;
         int B = com.ae2emc.client.Ae2TabButton.BORDER;
         g.fill(0, top, boxW, top + boxH, B);
         g.fill(1, top + 1, boxW - 1, top + boxH - 1, com.ae2emc.client.Ae2TabButton.LIGHT);
@@ -150,5 +150,7 @@ public abstract class CraftAmountScreenMixin extends AEBaseScreen<CraftAmountMen
                     PlanEmcCosts.EMC_COLOR);
         }
         g.drawString(font, gives, 8, top + 17, PlanEmcCosts.EMC_COLOR, false);
+        g.drawString(font, PlanEmcCosts.withIcon(Component.translatable("ae2emc.burn.your_emc",
+                PlanEmcCosts.format(data.ae2emc$playerEmc())), 0x404040), 8, top + 29, 0x404040, false);
     }
 }

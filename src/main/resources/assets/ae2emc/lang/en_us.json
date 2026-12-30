@@ -80,5 +80,6 @@
   "ae2emc.burn.no_value": "This item has no EMC value",
   "ae2emc.burn.owner_offline": "The Disassembler's owner must be online to receive the EMC",
   "ae2emc.burn.nothing": "Nothing could be taken from the network",
-  "ae2emc.disassembler.jei": "Connect the EMC Disassembler to an ME network (it uses a channel). Middle-click an item in a terminal of that network: the amount window gets a Burn tab that turns the stored items into EMC. Burning also teaches the item. Right-click the block for its history and to choose who receives the EMC."
+  "ae2emc.disassembler.jei": "Connect the EMC Disassembler to an ME network (it uses a channel). Middle-click an item in a terminal of that network: the amount window gets a Burn tab that turns the stored items into EMC. Burning also teaches the item. Right-click the block for its history and to choose who receives the EMC.",
+  "ae2emc.burn.your_emc": "Your EMC: %s"
 }

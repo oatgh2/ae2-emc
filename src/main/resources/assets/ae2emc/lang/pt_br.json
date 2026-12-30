@@ -80,5 +80,6 @@
   "ae2emc.burn.no_value": "Este item não tem valor de EMC",
   "ae2emc.burn.owner_offline": "O dono do Desmontador precisa estar online para receber o EMC",
   "ae2emc.burn.nothing": "Nada pôde ser retirado da rede",
-  "ae2emc.disassembler.jei": "Conecte o Desmontador EMC numa rede ME (ele usa um canal). Clique com o botão do meio num item de um terminal dessa rede: a janela de quantidade ganha a aba Queimar, que transforma os itens guardados em EMC. Queimar também ensina o item. Clique com o direito no bloco para ver o histórico e escolher quem recebe o EMC."
+  "ae2emc.disassembler.jei": "Conecte o Desmontador EMC numa rede ME (ele usa um canal). Clique com o botão do meio num item de um terminal dessa rede: a janela de quantidade ganha a aba Queimar, que transforma os itens guardados em EMC. Queimar também ensina o item. Clique com o direito no bloco para ver o histórico e escolher quem recebe o EMC.",
+  "ae2emc.burn.your_emc": "Seu EMC: %s"
 }
