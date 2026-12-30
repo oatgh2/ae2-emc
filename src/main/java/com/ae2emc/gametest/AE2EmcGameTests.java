@@ -182,6 +182,51 @@ public class AE2EmcGameTests {
         });
     }
 
+    @GameTest(template = "empty", timeoutTicks = 120)
+    public static void disassemblerBurnsNetworkItemsIntoEmc(GameTestHelper helper) {
+        var reg = net.minecraft.core.registries.BuiltInRegistries.BLOCK;
+        helper.setBlock(new net.minecraft.core.BlockPos(0, 1, 1),
+                reg.get(net.minecraft.resources.ResourceLocation.parse("ae2:creative_energy_cell")));
+        helper.setBlock(new net.minecraft.core.BlockPos(1, 1, 1),
+                reg.get(net.minecraft.resources.ResourceLocation.parse("ae2:drive")));
+        helper.setBlock(new net.minecraft.core.BlockPos(2, 1, 1), com.ae2emc.ModRegistries.EMC_DISASSEMBLER.get());
+        var drive = (appeng.blockentity.storage.DriveBlockEntity) helper
+                .getBlockEntity(new net.minecraft.core.BlockPos(1, 1, 1));
+        drive.getInternalInventory().addItems(new net.minecraft.world.item.ItemStack(
+                net.minecraft.core.registries.BuiltInRegistries.ITEM
+                        .get(net.minecraft.resources.ResourceLocation.parse("ae2:item_storage_cell_1k"))));
+        var diamond = AEItemKey.of(Items.DIAMOND);
+        long unit = com.ae2emc.disassembler.EmcBurning.unitValue(diamond);
+        var state = new long[] { 0 }; // 0 = filling, 1 = burned
+        helper.succeedWhen(() -> {
+            var dis = (com.ae2emc.disassembler.EmcDisassemblerBlockEntity) helper
+                    .getBlockEntity(new net.minecraft.core.BlockPos(2, 1, 1));
+            helper.assertTrue(dis.isNodeActive(), "disassembler not active");
+            var grid = drive.getMainNode().getGrid();
+            helper.assertTrue(grid != null, "no grid");
+            var storage = grid.getStorageService().getInventory();
+            if (state[0] == 0) {
+                long in = storage.insert(diamond, 5, appeng.api.config.Actionable.MODULATE,
+                        appeng.api.networking.security.IActionSource.empty());
+                helper.assertTrue(in == 5, "could not store diamonds: " + in);
+                state[0] = 1;
+                helper.assertTrue(unit > 0, "diamond has no EMC");
+                helper.assertTrue(com.ae2emc.disassembler.EmcBurning.activeDisassembler(grid) == dis,
+                        "disassembler not found on grid");
+                // ask for more than stored: only what exists is taken
+                long burned = com.ae2emc.disassembler.EmcBurning.extract(grid,
+                        appeng.api.networking.security.IActionSource.empty(), diamond, 3, unit);
+                helper.assertTrue(burned == 3, "burned " + burned);
+                dis.record(diamond, java.util.UUID.randomUUID(), "Dev", burned, burned * unit);
+                helper.assertTrue(storage.extract(diamond, Long.MAX_VALUE, appeng.api.config.Actionable.SIMULATE,
+                        appeng.api.networking.security.IActionSource.empty()) == 2, "2 diamonds should remain");
+                var rows = dis.getLedger().rows();
+                helper.assertTrue(rows.size() == 1 && rows.get(0).emc() == 3 * unit
+                        && rows.get(0).items().get(0).amount() == 3, "ledger " + rows);
+            }
+        });
+    }
+
     @GameTest(template = "empty")
     public static void emcReaderModesPickAccounts(GameTestHelper helper) {
         var viewer = java.util.UUID.randomUUID();
@@ -206,6 +251,7 @@ public class AE2EmcGameTests {
             Class.forName("appeng.crafting.CraftingTreeNode");
             Class.forName("appeng.crafting.CraftingTreeProcess");
             Class.forName("appeng.menu.me.common.MEStorageMenu");
+            Class.forName("appeng.menu.me.crafting.CraftAmountMenu");
             Class.forName("appeng.helpers.patternprovider.PatternProviderLogic");
             Class.forName("appeng.menu.me.items.PatternEncodingTermMenu");
             helper.assertTrue(com.ae2emc.pattern.EmcToggleHolder.class.isAssignableFrom(

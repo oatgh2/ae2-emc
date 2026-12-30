@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "EDE",
+    "LTL",
+    "CFC"
+  ],
+  "key": {
+    "E": { "item": "ae2:engineering_processor" },
+    "D": { "item": "projecte:dark_matter" },
+    "L": { "item": "ae2:logic_processor" },
+    "T": { "item": "projecte:transmutation_table" },
+    "C": { "item": "ae2:calculation_processor" },
+    "F": { "item": "minecraft:blast_furnace" }
+  },
+  "result": {
+    "id": "ae2emc:emc_disassembler",
+    "count": 1
+  }
+}

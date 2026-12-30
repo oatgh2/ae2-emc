@@ -12,7 +12,8 @@
     "CraftingTreeProcessAccessor",
     "CraftConfirmMenuMixin",
     "PatternProviderLogicAccessor",
-    "MEStorageMenuEmcMixin"
+    "MEStorageMenuEmcMixin",
+    "CraftAmountMenuMixin"
   ],
   "client": [
     "AEBaseScreenAccessor",
@@ -21,7 +22,9 @@
     "PatternEncodingTermScreenMixin",
     "CraftConfirmScreenMixin",
     "CraftConfirmTableRendererMixin",
-    "CraftConfirmScreenAccessor"
+    "CraftConfirmScreenAccessor",
+    "MEStorageScreenBurnMixin",
+    "CraftAmountScreenMixin"
   ],
   "injectors": {
     "defaultRequire": 1

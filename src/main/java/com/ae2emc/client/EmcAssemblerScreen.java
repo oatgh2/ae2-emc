@@ -68,8 +68,24 @@ public class EmcAssemblerScreen extends AbstractContainerScreen<EmcAssemblerMenu
         }).bounds(leftPos + W - 8 - 96, topPos + H - 8 - 18, 96, 18).build());
         modeButton = addRenderableWidget(Button.builder(Component.empty(), b -> {
             var next = PayerMode.byOrdinal(view().payerMode()).next();
+            if (isDisassembler() && next == PayerMode.BOTH) {
+                next = next.next();
+            }
             PacketDistributor.sendToServer(new SetPayerModePayload(menu.containerId, next.ordinal()));
         }).bounds(leftPos + 8, topPos + H - 8 - 18, 112, 18).build());
+    }
+
+    /** Same screen for the EMC Disassembler, with its own texts and only two modes. */
+    private boolean isDisassembler() {
+        return menu.getType() == com.ae2emc.ModRegistries.EMC_DISASSEMBLER_MENU.get();
+    }
+
+    private String k(String suffix) {
+        return (isDisassembler() ? "ae2emc.disassembler." : "ae2emc.assembler.") + suffix;
+    }
+
+    private String modeKey(PayerMode mode) {
+        return k("mode." + mode.name().toLowerCase(java.util.Locale.ROOT));
     }
 
     private LedgerView view() {
@@ -88,14 +104,13 @@ public class EmcAssemblerScreen extends AbstractContainerScreen<EmcAssemblerMenu
                 ? "ae2emc.assembler.clear_confirm"
                 : "ae2emc.assembler.clear"));
         var mode = PayerMode.byOrdinal(v.payerMode());
-        modeButton.setMessage(Component.translatable("ae2emc.assembler.mode_button",
-                Component.translatable(mode.translationKey())));
+        modeButton.setMessage(Component.translatable(k("mode_button"), Component.translatable(modeKey(mode))));
         modeButton.active = v.canChangeMode();
         int tooltipKey = mode.ordinal() * 2 + (v.canChangeMode() ? 1 : 0);
         if (tooltipKey != lastTooltipKey) {
             lastTooltipKey = tooltipKey;
             modeButton.setTooltip(net.minecraft.client.gui.components.Tooltip.create(
-                Component.translatable(mode.translationKey() + ".desc")
+                Component.translatable(modeKey(mode) + ".desc")
                         .append(v.canChangeMode() ? Component.empty()
                                 : Component.literal("\n\n").append(Component
                                         .translatable("ae2emc.assembler.mode_owner_only")
@@ -142,7 +157,7 @@ public class EmcAssemblerScreen extends AbstractContainerScreen<EmcAssemblerMenu
 
         var rows = v.rows();
         if (rows.isEmpty()) {
-            var empty = Component.translatable("ae2emc.assembler.empty");
+            var empty = Component.translatable(k("empty"));
             g.drawString(font, empty, LIST_X + (LIST_W - font.width(empty)) / 2, LIST_Y + ROWS * ROW_H / 2 - 4,
                     0xE0E0E0, false);
         }
@@ -200,10 +215,10 @@ public class EmcAssemblerScreen extends AbstractContainerScreen<EmcAssemblerMenu
             var row = rows.get(scroll + i);
             var lines = new ArrayList<Component>();
             lines.add(AEKeyRendering.getDisplayName(row.request()).copy().withStyle(ChatFormatting.WHITE));
-            lines.add(Component.translatable("ae2emc.assembler.paid_by", row.payerName())
+            lines.add(Component.translatable(k("paid_by"), row.payerName())
                     .withStyle(ChatFormatting.GRAY));
             lines.add(ago(row.lastTime()).copy().withStyle(ChatFormatting.DARK_GRAY));
-            lines.add(Component.translatable("ae2emc.assembler.items_header").withStyle(ChatFormatting.GRAY));
+            lines.add(Component.translatable(k("items_header")).withStyle(ChatFormatting.GRAY));
             for (var item : row.items()) {
                 lines.add(Component.literal("  " + PlanEmcCosts.format(item.amount()) + "× ")
                         .append(AEKeyRendering.getDisplayName(item.item()))

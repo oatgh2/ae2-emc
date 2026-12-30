@@ -19,6 +19,8 @@ public final class EmcAssemblerCapabilities {
     public static void registerCapabilities(RegisterCapabilitiesEvent event) {
         event.registerBlockEntity(appeng.api.AECapabilities.IN_WORLD_GRID_NODE_HOST,
                 ModRegistries.EMC_READER_BE.get(), (be, context) -> be);
+        event.registerBlockEntity(appeng.api.AECapabilities.IN_WORLD_GRID_NODE_HOST,
+                ModRegistries.EMC_DISASSEMBLER_BE.get(), (be, context) -> be);
         event.registerBlockEntity(AECapabilities.CRAFTING_MACHINE, ModRegistries.EMC_ASSEMBLER_BE.get(),
                 (be, side) -> be);
     }

@@ -39,7 +39,7 @@ import com.ae2emc.pattern.EmcPatternDetails;
  * {@link EmcPatternDetails} pushed by an adjacent pattern provider, charges ProjectE EMC and returns the produced items
  * to the provider on its next tick, like AE2's Molecular Assembler.
  */
-public class EmcAssemblerBlockEntity extends BlockEntity implements ICraftingMachine {
+public class EmcAssemblerBlockEntity extends BlockEntity implements ICraftingMachine, com.ae2emc.ledger.LedgerHost {
     private static final Logger LOG = LogUtils.getLogger();
 
     @Nullable
@@ -281,9 +281,9 @@ public class EmcAssemblerBlockEntity extends BlockEntity implements ICraftingMac
         return ledger;
     }
 
-    /** Owner, or an operator, may clear the history. */
-    public boolean canClearLedger(net.minecraft.world.entity.player.Player player) {
-        return (owner != null && owner.equals(player.getUUID())) || player.hasPermissions(2);
+    @Override
+    public boolean isHostRemoved() {
+        return isRemoved();
     }
 
     public void clearLedger() {

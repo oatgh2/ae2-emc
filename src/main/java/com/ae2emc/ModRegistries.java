@@ -69,6 +69,13 @@ public final class ModRegistries {
     public static final DeferredItem<BlockItem> EMC_READER_ITEM = ITEMS.registerSimpleBlockItem("emc_reader",
             EMC_READER);
 
+    public static final DeferredBlock<com.ae2emc.disassembler.EmcDisassemblerBlock> EMC_DISASSEMBLER = BLOCKS
+            .registerBlock("emc_disassembler", com.ae2emc.disassembler.EmcDisassemblerBlock::new,
+                    BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).strength(2.2f, 11f)
+                            .sound(SoundType.METAL).requiresCorrectToolForDrops());
+    public static final DeferredItem<BlockItem> EMC_DISASSEMBLER_ITEM = ITEMS
+            .registerSimpleBlockItem("emc_disassembler", EMC_DISASSEMBLER);
+
     public static final DeferredItem<Item> EMC_PATTERN = ITEMS.register("emc_pattern",
             () -> PatternDetailsHelper.encodedPatternItemBuilder(EmcPatternDetails::decode).build());
 
@@ -79,7 +86,8 @@ public final class ModRegistries {
 
     public static final DeferredHolder<net.minecraft.world.inventory.MenuType<?>, net.minecraft.world.inventory.MenuType<com.ae2emc.menu.EmcAssemblerMenu>> EMC_ASSEMBLER_MENU = MENUS
             .register("emc_assembler", () -> net.neoforged.neoforge.common.extensions.IMenuTypeExtension
-                    .create(com.ae2emc.menu.EmcAssemblerMenu::new));
+                    .create((id, inv, buf) -> new com.ae2emc.menu.EmcAssemblerMenu(ModRegistries.EMC_ASSEMBLER_MENU.get(),
+                            id, inv, buf)));
 
     @SuppressWarnings("DataFlowIssue")
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.ae2emc.reader.EmcReaderBlockEntity>> EMC_READER_BE = BLOCK_ENTITIES
@@ -90,6 +98,16 @@ public final class ModRegistries {
             .register("emc_reader", () -> net.neoforged.neoforge.common.extensions.IMenuTypeExtension
                     .create(com.ae2emc.reader.EmcReaderMenu::new));
 
+    @SuppressWarnings("DataFlowIssue")
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.ae2emc.disassembler.EmcDisassemblerBlockEntity>> EMC_DISASSEMBLER_BE = BLOCK_ENTITIES
+            .register("emc_disassembler", () -> BlockEntityType.Builder
+                    .of(com.ae2emc.disassembler.EmcDisassemblerBlockEntity::new, EMC_DISASSEMBLER.get()).build(null));
+
+    public static final DeferredHolder<net.minecraft.world.inventory.MenuType<?>, net.minecraft.world.inventory.MenuType<com.ae2emc.menu.EmcAssemblerMenu>> EMC_DISASSEMBLER_MENU = MENUS
+            .register("emc_disassembler", () -> net.neoforged.neoforge.common.extensions.IMenuTypeExtension
+                    .create((id, inv, buf) -> new com.ae2emc.menu.EmcAssemblerMenu(
+                            ModRegistries.EMC_DISASSEMBLER_MENU.get(), id, inv, buf)));
+
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TAB = TABS.register("main",
             () -> CreativeModeTab.builder()
                     .title(Component.translatable("itemGroup.ae2emc"))
@@ -97,6 +115,7 @@ public final class ModRegistries {
                     .displayItems((params, output) -> {
                         output.accept(EMC_ASSEMBLER_ITEM.get());
                         output.accept(EMC_READER_ITEM.get());
+                        output.accept(EMC_DISASSEMBLER_ITEM.get());
                     })
                     .build());
 

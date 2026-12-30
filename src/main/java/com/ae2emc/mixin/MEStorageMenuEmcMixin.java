@@ -25,7 +25,7 @@ import com.ae2emc.reader.EmcReaderLogic;
  * does nothing. The value is recomputed at most once per second per open terminal.
  */
 @Mixin(value = MEStorageMenu.class, remap = false)
-public abstract class MEStorageMenuEmcMixin {
+public abstract class MEStorageMenuEmcMixin implements com.ae2emc.disassembler.TerminalBurnHolder {
     @Unique
     private static final int AE2EMC_REFRESH_TICKS = 20;
     @Unique
@@ -34,6 +34,11 @@ public abstract class MEStorageMenuEmcMixin {
     private long ae2emc$shownEmc = -1;
     @Unique
     private long ae2emc$sentEmc = Long.MIN_VALUE;
+
+    /** Whether the network has an active EMC Disassembler (middle click then opens the amount window). */
+    @Unique
+    @appeng.menu.guisync.GuiSync(7344)
+    public boolean ae2emc$hasDisassembler;
 
     @org.spongepowered.asm.mixin.Shadow
     @org.spongepowered.asm.mixin.Final
@@ -49,7 +54,10 @@ public abstract class MEStorageMenuEmcMixin {
         if (++ae2emc$ticks >= AE2EMC_REFRESH_TICKS) {
             ae2emc$ticks = 0;
             var node = menu.getGridNode();
-            ae2emc$shownEmc = node != null && node.isActive() ? EmcReaderLogic.visibleEmc(node.getGrid(), player) : -1;
+            boolean active = node != null && node.isActive();
+            ae2emc$shownEmc = active ? EmcReaderLogic.visibleEmc(node.getGrid(), player) : -1;
+            ae2emc$hasDisassembler = active
+                    && com.ae2emc.disassembler.EmcBurning.activeDisassembler(node.getGrid()) != null;
         }
         if (ae2emc$shownEmc > 0) {
             available.add(EmcKey.INSTANCE, ae2emc$shownEmc);
@@ -70,5 +78,10 @@ public abstract class MEStorageMenuEmcMixin {
         if (clickedKey instanceof EmcKey) {
             ci.cancel();
         }
+    }
+
+    @Override
+    public boolean ae2emc$hasDisassembler() {
+        return ae2emc$hasDisassembler;
     }
 }

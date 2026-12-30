@@ -12,7 +12,7 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 import com.ae2emc.ModRegistries;
-import com.ae2emc.block.EmcAssemblerBlockEntity;
+import com.ae2emc.ledger.LedgerHost;
 import com.ae2emc.ledger.LedgerView;
 import com.ae2emc.network.AssemblerLedgerPayload;
 
@@ -25,7 +25,7 @@ public class EmcAssemblerMenu extends AbstractContainerMenu {
 
     private final BlockPos pos;
     @Nullable
-    private final EmcAssemblerBlockEntity blockEntity;
+    private final LedgerHost blockEntity;
     private final Player player;
     private int sentVersion = Integer.MIN_VALUE;
     private int ticksSinceSend = RESYNC_TICKS;
@@ -34,16 +34,18 @@ public class EmcAssemblerMenu extends AbstractContainerMenu {
     private LedgerView view = LedgerView.EMPTY;
 
     /** Server. */
-    public EmcAssemblerMenu(int id, Inventory inv, EmcAssemblerBlockEntity be) {
-        super(ModRegistries.EMC_ASSEMBLER_MENU.get(), id);
-        this.pos = be.getBlockPos();
+    public EmcAssemblerMenu(net.minecraft.world.inventory.MenuType<?> type, int id, Inventory inv, BlockPos pos,
+            LedgerHost be) {
+        super(type, id);
+        this.pos = pos;
         this.blockEntity = be;
         this.player = inv.player;
     }
 
     /** Client. */
-    public EmcAssemblerMenu(int id, Inventory inv, RegistryFriendlyByteBuf buf) {
-        super(ModRegistries.EMC_ASSEMBLER_MENU.get(), id);
+    public EmcAssemblerMenu(net.minecraft.world.inventory.MenuType<?> type, int id, Inventory inv,
+            RegistryFriendlyByteBuf buf) {
+        super(type, id);
         this.pos = buf.readBlockPos();
         this.blockEntity = null;
         this.player = inv.player;
@@ -99,7 +101,7 @@ public class EmcAssemblerMenu extends AbstractContainerMenu {
 
     @Override
     public boolean stillValid(Player player) {
-        if (blockEntity != null && blockEntity.isRemoved()) {
+        if (blockEntity != null && blockEntity.isHostRemoved()) {
             return false;
         }
         return player.distanceToSqr(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5) <= 64;

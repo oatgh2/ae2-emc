@@ -2,6 +2,7 @@
   "replace": false,
   "values": [
     "ae2emc:emc_assembler",
-    "ae2emc:emc_reader"
+    "ae2emc:emc_reader",
+    "ae2emc:emc_disassembler"
   ]
 }

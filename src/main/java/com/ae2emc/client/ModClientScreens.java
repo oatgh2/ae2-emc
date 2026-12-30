@@ -17,6 +17,7 @@ public final class ModClientScreens {
     static void registerScreens(RegisterMenuScreensEvent event) {
         event.register(ModRegistries.EMC_ASSEMBLER_MENU.get(), EmcAssemblerScreen::new);
         event.register(ModRegistries.EMC_READER_MENU.get(), EmcReaderScreen::new);
+        event.register(ModRegistries.EMC_DISASSEMBLER_MENU.get(), EmcAssemblerScreen::new);
     }
 
     @SubscribeEvent

@@ -29,6 +29,7 @@ public final class ModNetwork {
         registrar.playToClient(ReaderStatePayload.TYPE, ReaderStatePayload.STREAM_CODEC, ReaderStatePayload::handle);
         registrar.playToServer(SetReaderModePayload.TYPE, SetReaderModePayload.STREAM_CODEC,
                 SetReaderModePayload::handle);
+        registrar.playToServer(BurnItemsPayload.TYPE, BurnItemsPayload.STREAM_CODEC, BurnItemsPayload::handle);
         registrar.playToServer(ClearLedgerPayload.TYPE, ClearLedgerPayload.STREAM_CODEC, ClearLedgerPayload::handle);
         registrar.playToClient(PlanEmcCostsPayload.TYPE, PlanEmcCostsPayload.STREAM_CODEC,
                 (payload, context) -> com.ae2emc.client.PlanEmcCosts.handle(payload, context));

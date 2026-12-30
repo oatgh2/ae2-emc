@@ -61,7 +61,8 @@ public class EmcAssemblerBlock extends Block implements EntityBlock {
         if (!level.isClientSide() && player instanceof net.minecraft.server.level.ServerPlayer sp
                 && level.getBlockEntity(pos) instanceof EmcAssemblerBlockEntity be) {
             sp.openMenu(new net.minecraft.world.SimpleMenuProvider(
-                    (id, inv, p) -> new com.ae2emc.menu.EmcAssemblerMenu(id, inv, be),
+                    (id, inv, p) -> new com.ae2emc.menu.EmcAssemblerMenu(
+                            com.ae2emc.ModRegistries.EMC_ASSEMBLER_MENU.get(), id, inv, pos, be),
                     Component.translatable("block.ae2emc.emc_assembler")), buf -> buf.writeBlockPos(pos));
         }
         return InteractionResult.sidedSuccess(level.isClientSide());
